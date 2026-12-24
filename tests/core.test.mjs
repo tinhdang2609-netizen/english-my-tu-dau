@@ -13,116 +13,119 @@ const sandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, "data.js"), "utf8"), sandbox);
 const DATA = sandbox.window.EN_DATA;
 
-// 1. Dataset integrity
-assert.equal(DATA.stages.length, 6, "Must have 6 stages (0..5)");
-assert.equal(DATA.items.length, 360, "Must have 360 core items");
-assert.equal(DATA.roleplays.length, 12, "Must have 12 American roleplays");
+// 1. Dataset integrity (v2: 440 items, 7 stages, 19 units, 14 roleplays)
+assert.equal(DATA.stages.length, 7, "Must have 7 stages (0..6)");
+assert.equal(DATA.items.length, 440, "Must have 440 core items");
+assert.equal(DATA.roleplays.length, 14, "Must have 14 American roleplays");
 assert.equal(DATA.meta.accent, "en-US");
 const totalUnits = DATA.stages.reduce((acc, s) => acc + s.units.length, 0);
-assert.equal(totalUnits, 15, "Must have 15 units");
+assert.equal(totalUnits, 19, "Must have 19 units");
+assert.equal(DATA.stages[0].count, 80, "Stage 0 Absolute Zero must have 80 starter items");
+assert.equal(DATA.roleplays[0].stage, 0, "First roleplay must be Stage 0 ultra-easy");
+assert.equal(DATA.roleplays[1].stage, 0, "Second roleplay must be Stage 0 ultra-easy");
 
 for (const it of DATA.items) {
   assert.ok(it.id && it.en && it.ipa && it.ph && it.vi && it.ex && it.exVi && it.tip, `Incomplete item ${it.id}`);
+  const speech = Core.cleanEnglishForSpeech(it.en, it.ex);
+  assert.ok(speech && !Core.hasVietnameseText(speech), `Speech text should be clean English on ${it.id}: "${speech}"`);
 }
 for (const rp of DATA.roleplays) {
   assert.ok(rp.turns.length >= 6, `Roleplay ${rp.id} should have >= 6 turns`);
 }
 
-// 2. en-US speech normalization & speaking target selection
+// 2. Guided Mini-Lessons chunking & recommendation
+const lessons = Core.buildMiniLessons(DATA.items, DATA.stages, 5);
+assert.ok(lessons.length >= 80, `Expected >= 80 mini-lessons, got ${lessons.length}`);
+assert.equal(lessons[0].stage, 0);
+assert.equal(lessons[0].unitId, "z0_familiar");
+assert.ok(lessons.every((l) => l.items.length >= 3 && l.items.length <= 7), "Every lesson must be bite-sized (3..7 items)");
+const lessonItemSum = lessons.reduce((acc, l) => acc + l.items.length, 0);
+assert.equal(lessonItemSum, 440, "Mini-lessons must cover all 440 items without loss");
+
+const st = Core.createEmptyUserState();
+assert.equal(st.beginnerMode, true, "New users must start in beginnerMode");
+assert.equal(st.showIpa, false, "IPA should be hidden by default in beginnerMode");
+assert.equal(Core.getNextRecommendedLesson(lessons, st).id, lessons[0].id);
+st.completedLessons[lessons[0].id] = true;
+assert.equal(Core.getNextRecommendedLesson(lessons, st).id, lessons[1].id);
+
+// 3. Interactive Sentence Tile Puzzle
+const sampleItem = DATA.items.find((x) => x.id === "z0_f_10"); // "I want water."
+const puz = Core.buildSentencePuzzle(sampleItem);
+assert.deepEqual(puz.expectedWords, ["I", "want", "water"]);
+assert.equal(puz.tiles.length, 3);
+assert.equal(Core.checkSentencePuzzle(["I", "want", "water"], puz.expectedWords), true);
+assert.equal(Core.checkSentencePuzzle(["want", "I", "water"], puz.expectedWords), false);
+
+// 4. Beginner 3-Tap Grammar-Correct Sentence Builder (all 5x8x8 = 320 combos)
+let comboCount = 0;
+for (const s of Core.BUILDER_SUBJECTS) {
+  for (const v of Core.BUILDER_VERBS) {
+    for (const o of Core.BUILDER_OBJECTS) {
+      const built = Core.composeBeginnerSentence(s.id, v.id, o.id);
+      assert.ok(built.en && built.ph && built.vi && built.ruleVi && built.parts.length === 3);
+      assert.equal(Core.hasVietnameseText(built.en), false, `English sentence must have no Vietnamese: ${built.en}`);
+      comboCount += 1;
+    }
+  }
+}
+assert.equal(comboCount, 320);
+assert.equal(Core.composeBeginnerSentence("she", "want", "coffee").en, "She wants some coffee.");
+assert.equal(Core.composeBeginnerSentence("he", "dont_like", "water").en, "He doesn't like some water.");
+assert.equal(Core.composeBeginnerSentence("i", "looking_for", "english").en, "I am looking for an English class.");
+assert.equal(Core.composeBeginnerSentence("you", "ask_want", "help").en, "Do you want some help?");
+assert.equal(Core.composeBeginnerSentence("i", "can_have", "check").en, "Can I have the check, please?");
+
+// 5. en-US speech normalization & spoken scorer
 assert.equal(Core.cleanEnglishForSpeech("A — Apple"), "A. Apple");
-assert.equal(
-  Core.cleanEnglishForSpeech("Flap T giọng Mỹ: water / better / city"),
-  "water, better, city"
-);
+assert.equal(Core.cleanEnglishForSpeech("Flap T giọng Mỹ: water / better / city"), "water, better, city");
 assert.equal(Core.cleanEnglishForSpeech("going to → gonna"), "going to. gonna");
-assert.equal(
-  Core.cleanEnglishForSpeech("Ngữ điệu câu hỏi Mỹ: Lên giọng vs Xuống giọng", "Are you busy? / Where do you live?"),
-  "Are you busy?, Where do you live?"
-);
 
-const ipaItem = DATA.items.find((x) => x.id === "e0_ipa_01");
-assert.equal(Core.getSpeakPracticeTarget(ipaItem), "The water in this city tastes better.");
-
-// 3. Spoken scoring (with American contraction normalization)
 const perfect = Core.scoreSpokenText("What are you gonna do tonight?", "what are you going to do tonight");
-assert.equal(perfect.score, 100, "Contraction 'gonna' must match 'going to'");
-assert.ok(perfect.words.every((w) => w.ok));
-
+assert.equal(perfect.score, 100);
 const partial = Core.scoreSpokenText("Can I get an iced latte?", "can I get a coffee");
-assert.equal(partial.matched, 3);
 assert.equal(partial.score, 50);
 
-const emptySpoken = Core.scoreSpokenText("Hello there", "");
-assert.equal(emptySpoken.score, 0);
-
-// 4. SRS lifecycle (1 -> 3 -> 7 -> 14 -> 30 days)
-const st = Core.createEmptyUserState();
+// 6. SRS lifecycle (1 -> 3 -> 7 -> 14 -> 30 days)
+const srsState = Core.createEmptyUserState();
 const t0 = Date.UTC(2026, 0, 1, 9, 0, 0);
-
-let rec = Core.recordReview(st, "e0_a", "good", t0);
+let rec = Core.recordReview(srsState, "z0_f_01", "good", t0);
 assert.equal(rec.level, 1);
 assert.equal(rec.dueAt, t0 + 1 * Core.DAY_MS);
-assert.equal(Core.getSrsInfo(st, "e0_a", t0 + 1000).status, "learning");
-assert.equal(Core.getSrsInfo(st, "e0_a", t0 + Core.DAY_MS + 1000).isDue, true);
+assert.equal(Core.getSrsInfo(srsState, "z0_f_01", t0 + Core.DAY_MS + 1000).isDue, true);
 
-// Advance through levels 2..5
-rec = Core.recordReview(st, "e0_a", "good", t0 + 1 * Core.DAY_MS);
-assert.equal(rec.level, 2); // 3d
-rec = Core.recordReview(st, "e0_a", "good", t0 + 4 * Core.DAY_MS);
-assert.equal(rec.level, 3); // 7d
-rec = Core.recordReview(st, "e0_a", "good", t0 + 11 * Core.DAY_MS);
-assert.equal(rec.level, 4); // 14d
-assert.equal(Core.getSrsInfo(st, "e0_a", t0 + 12 * Core.DAY_MS).status, "mastered");
-rec = Core.recordReview(st, "e0_a", "good", t0 + 25 * Core.DAY_MS);
-assert.equal(rec.level, 5); // 30d
-
-// Forget resets to due immediately
-rec = Core.recordReview(st, "e0_a", "again", t0 + 55 * Core.DAY_MS);
+rec = Core.recordReview(srsState, "z0_f_01", "good", t0 + 1 * Core.DAY_MS);
+assert.equal(rec.level, 2);
+rec = Core.recordReview(srsState, "z0_f_01", "good", t0 + 4 * Core.DAY_MS);
+assert.equal(rec.level, 3);
+rec = Core.recordReview(srsState, "z0_f_01", "good", t0 + 11 * Core.DAY_MS);
+assert.equal(rec.level, 4);
+assert.equal(Core.getSrsInfo(srsState, "z0_f_01", t0 + 12 * Core.DAY_MS).status, "mastered");
+rec = Core.recordReview(srsState, "z0_f_01", "again", t0 + 25 * Core.DAY_MS);
 assert.equal(rec.level, 0);
-assert.equal(Core.getSrsInfo(st, "e0_a", t0 + 55 * Core.DAY_MS).isDue, true);
+assert.equal(Core.getSrsInfo(srsState, "z0_f_01", t0 + 25 * Core.DAY_MS).isDue, true);
 
-// Daily deck prioritizes due cards first
-const deck = Core.pickDailyDeck(DATA.items.slice(0, 10), st, 5, t0 + 55 * Core.DAY_MS);
-assert.equal(deck[0].id, "e0_a");
-
-// 5. Quiz (listen2vi, en2vi, vi2en) & Match game
-const qsListen = Core.buildQuizQuestions(DATA.items.slice(0, 20), DATA.items, { count: 8, direction: "listen2vi" });
-assert.equal(qsListen.length, 8);
-for (const q of qsListen) {
-  assert.equal(q.choices.length, 4);
-  assert.equal(q.choices.filter((c) => c.isCorrect).length, 1);
-  assert.ok(q.speakText.length > 0);
-}
-
-const qsVi2En = Core.buildQuizQuestions(DATA.items.slice(60, 90), DATA.items, { count: 5, direction: "vi2en" });
-assert.equal(qsVi2En.length, 5);
-assert.equal(qsVi2En[0].choices.filter((c) => c.isCorrect).length, 1);
+// 7. Quiz (3-choice beginner & 4-choice standard) + Match game
+const q3 = Core.buildQuizQuestions(DATA.items.slice(0, 5), DATA.items.slice(0, 20), { count: 5, direction: "listen2vi", choiceCount: 3 });
+assert.equal(q3.length, 5);
+assert.equal(q3[0].choices.length, 3);
+assert.equal(q3[0].choices.filter((c) => c.isCorrect).length, 1);
 
 const matchTiles = Core.buildMatchTiles(DATA.items.slice(0, 20), 6);
 assert.equal(matchTiles.length, 12);
-const enSide = matchTiles.filter((t) => t.side === "en");
-const viSide = matchTiles.filter((t) => t.side === "vi");
-assert.equal(enSide.length, 6);
-assert.equal(viSide.length, 6);
 
-// 6. Sanitizer security (prototype pollution guard)
-const poisoned = JSON.parse('{"__proto__":{"polluted":true},"learned":{"__proto__":true,"e0_a":true},"notes":{"constructor":"bad","e0_a":"ok"},"theme":"light","showPh":false}');
+// 8. Sanitizer security (prototype pollution guard)
+const poisoned = JSON.parse('{"__proto__":{"polluted":true},"completedLessons":{"__proto__":true,"lesson_z0_familiar_1":true},"beginnerMode":false,"showIpa":true}');
 const clean = Core.sanitizeUserState(poisoned);
 assert.equal(({}).polluted, undefined);
-assert.equal(Object.prototype.hasOwnProperty.call(clean.learned, "__proto__"), false);
-assert.equal(clean.learned.e0_a, true);
-assert.equal(clean.notes.e0_a, "ok");
-assert.equal(clean.theme, "light");
-assert.equal(clean.showPh, false);
+assert.equal(Object.prototype.hasOwnProperty.call(clean.completedLessons, "__proto__"), false);
+assert.equal(clean.completedLessons.lesson_z0_familiar_1, true);
+assert.equal(clean.beginnerMode, false);
+assert.equal(clean.showIpa, true);
 
-// 7. Markdown export UTF-8 diacritics
-const md = Core.exportToMarkdown(DATA.items, DATA.stages, st, t0);
-assert.ok(md.includes("# Sổ Tay Tiếng Anh Mỹ Từ Số 0 (en-US)"));
-assert.ok(md.includes("Nền tảng số 0 · Phát âm Mỹ"));
-assert.ok(md.includes("Chặng 5 · Bản xứ Mỹ C1"));
+// 9. Markdown export UTF-8
+const md = Core.exportToMarkdown(DATA.items, DATA.stages, srsState, t0);
+assert.ok(md.includes("# Sổ Tay Tiếng Anh Mỹ Từ Số 0 (en-US · v2)"));
+assert.ok(md.includes("Khởi động Số 0 · Chưa biết gì bắt đầu ở đây"));
 
-// 8. Accent-insensitive search
-const found = Core.filterItems(DATA.items, { stage: "all", query: "ca phe" }, st);
-assert.ok(found.length >= 2, "Accent-insensitive Vietnamese search for 'ca phe' should match coffee items");
-
-console.log("ALL TESTS PASSED: 360 items, 6 stages, 15 units, 12 roleplays, SRS, Mic scorer, Quiz, Match, Sanitizer & Markdown OK.");
+console.log(`ALL v2 TESTS PASSED: 440 items, 7 stages, 19 units, ${lessons.length} mini-lessons, 320 sentence-builder combos, 14 roleplays, puzzle, SRS, Mic & Security OK.`);

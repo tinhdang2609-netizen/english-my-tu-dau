@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Tiếng Anh Mỹ Từ Số 0 — Giao Tiếp Thành Thạo (en-US)</title>
-  <meta name="description" content="Lộ trình học tiếng Anh Mỹ (en-US) từ con số 0 cho người hoàn toàn chưa biết gì đến giao tiếp thành thạo với người bản xứ: 360 mục 6 chặng, 12 hội thoại đóng vai, luyện nghe giọng Mỹ, mic chấm phát âm và ôn tập SRS.">
+  <title>Tiếng Anh Mỹ Từ Số 0 — Cầm Tay Chỉ Việc Đến Giao Tiếp Thành Thạo</title>
+  <meta name="description" content="Học tiếng Anh Mỹ (en-US) từ con số 0 tuyệt đối cho người hoàn toàn chưa biết gì: bài học 5 phút từng bước, tự ghép câu 3 chạm, đọc tách từng từ, 440 mục, 14 hội thoại Mỹ, mic chấm phát âm và ôn tập SRS.">
   <meta name="theme-color" content="#020617">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="manifest" href="./manifest.json">
@@ -20,31 +20,31 @@
         <div class="brand-badge" aria-hidden="true">US</div>
         <div class="brand-text">
           <h1>Tiếng Anh Mỹ Từ Số 0</h1>
-          <p id="header-sub">Lộ trình Số 0 → C1 · 360 mục · 12 hội thoại Mỹ</p>
+          <p id="header-sub">Cầm tay chỉ việc · Số 0 → Giao tiếp bản xứ Mỹ</p>
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="btn-speed" class="icon-pill" type="button" title="Đổi tốc độ đọc giọng Mỹ" aria-label="Đổi tốc độ đọc giọng Mỹ">🔊 1.0×</button>
+        <button id="btn-mode" class="icon-pill is-beginner" type="button" title="Chuyển chế độ Người mới / Nâng cao">🌱 Số 0</button>
         <button id="btn-share" class="icon-btn" type="button" title="Chia sẻ trang web" aria-label="Chia sẻ trang web">↗</button>
         <button id="btn-theme" class="icon-btn" type="button" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối">☀</button>
       </div>
     </div>
 
     <nav class="desktop-nav" aria-label="Điều hướng chính">
-      <button class="nav-tab is-active" data-view="roadmap" type="button">🗺 Lộ trình</button>
+      <button class="nav-tab is-active" data-view="learn" type="button">🌱 Học ngay</button>
       <button class="nav-tab" data-view="roleplay" type="button">💬 Hội thoại Mỹ</button>
-      <button class="nav-tab" data-view="flashcard" type="button">🃏 Flashcard</button>
-      <button class="nav-tab" data-view="quiz" type="button">🎯 Kiểm tra</button>
+      <button class="nav-tab" data-view="library" type="button">📚 Sổ từ (440)</button>
+      <button class="nav-tab" data-view="practice" type="button">🎯 Luyện tập</button>
       <button class="nav-tab" data-view="progress" type="button">📊 Tiến độ</button>
     </nav>
   </header>
 
   <main class="container">
-    <!-- Sticky SRS Due Banner -->
+    <!-- Sticky SRS Due Banner (only shown when cards are due) -->
     <section id="due-banner" class="due-banner hidden" aria-live="polite">
       <div class="due-banner-text">
-        <strong id="due-banner-title">⏰ Có 0 mục đến hạn kiểm tra lại!</strong>
-        <span>Ôn đúng nhịp SRS (1 → 3 → 7 → 14 → 30 ngày) để nhớ mãi không quên.</span>
+        <strong id="due-banner-title">⏰ Có 0 mục đến hạn ôn lại hôm nay!</strong>
+        <span>Ôn lại đúng lúc (1 → 3 → 7 → 14 → 30 ngày) để nhớ mãi không quên.</span>
       </div>
       <div class="due-banner-actions">
         <button id="btn-review-due-fc" class="btn btn-amber btn-sm" type="button">Ôn Flashcard</button>
@@ -52,80 +52,221 @@
       </div>
     </section>
 
-    <!-- Compact KPI Strip -->
-    <section class="kpi-strip" aria-label="Thống kê nhanh">
-      <div class="kpi-card">
-        <span class="kpi-label">Đã học</span>
-        <strong id="kpi-learned" class="kpi-value">0/360</strong>
-      </div>
-      <div class="kpi-card kpi-due">
-        <span class="kpi-label">Cần ôn</span>
-        <strong id="kpi-due" class="kpi-value">0</strong>
-      </div>
-      <div class="kpi-card kpi-master">
-        <span class="kpi-label">Thuộc sâu</span>
-        <strong id="kpi-mastered" class="kpi-value">0</strong>
-      </div>
-      <div class="kpi-card kpi-streak">
-        <span class="kpi-label">Chuỗi ngày</span>
-        <strong id="kpi-streak" class="kpi-value">0 🔥</strong>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 1: LỘ TRÌNH (ROADMAP) ==================== -->
-    <section id="view-roadmap" class="view is-active" aria-label="Lộ trình học tiếng Anh Mỹ">
-      <div id="stage-stepper" class="stage-stepper" role="tablist" aria-label="Chọn chặng học"></div>
-
-      <div id="stage-goal-card" class="glass-card stage-goal">
-        <div class="stage-goal-head">
-          <div>
-            <span id="stage-cefr-badge" class="pill pill-amber">Số 0</span>
-            <h2 id="stage-title">Nền tảng số 0 · Phát âm Mỹ</h2>
+    <!-- ==================== VIEW 1: HỌC NGAY (CẦM TAY CHỈ VIỆC) ==================== -->
+    <section id="view-learn" class="view is-active" aria-label="Học tiếng Anh Mỹ từng bước cho người mới">
+      <!-- Home dashboard (hidden while inside an active mini-lesson) -->
+      <div id="learn-home">
+        <section class="hero-card">
+          <div class="hero-top">
+            <span id="hero-badge" class="pill pill-green">🌱 Dành riêng cho người chưa biết gì</span>
+            <span id="hero-streak" class="pill pill-sky">0 ngày 🔥</span>
           </div>
-          <span id="stage-stat" class="muted-small">0/60 đã học</span>
+          <h2 id="hero-title">Bắt đầu từ con số 0 — 5 phút mỗi ngày!</h2>
+          <p id="hero-desc" class="hero-sub">Không cần biết ngữ pháp hay ký hiệu khó hiểu. Chỉ cần bấm nút bên dưới: nghe giọng Mỹ chậm, đọc theo cách đọc tiếng Việt, rồi tự ghép câu đầu đời ngay!</p>
+          <div class="hero-cta-row">
+            <button id="btn-start-next-lesson" class="btn btn-amber btn-lg" type="button">▶ Bắt đầu Bài 1 ngay (5 phút)</button>
+            <button id="btn-jump-builder" class="btn btn-sky" type="button">🧩 Tự ghép câu 3 chạm</button>
+          </div>
+          <div class="hero-mini-stats">
+            <span id="hero-lessons-done">Đã xong 0/88 bài ngắn</span>
+            <span>·</span>
+            <span id="hero-words-done">Đã thuộc 0 mục</span>
+          </div>
+        </section>
+
+        <!-- Beginner 3-Tap Interactive Sentence Builder -->
+        <section id="sentence-builder-card" class="glass-card builder-card">
+          <div class="builder-head">
+            <div>
+              <span class="pill pill-amber">🧩 Xưởng Ghép Câu Tự Động</span>
+              <h3>Chạm 3 ô tiếng Việt → Ra ngay câu tiếng Anh Mỹ chuẩn!</h3>
+            </div>
+            <button id="btn-toggle-builder" class="btn btn-ghost btn-sm" type="button">Thu gọn</button>
+          </div>
+
+          <div id="builder-body">
+            <div class="builder-step">
+              <span class="builder-label">1. Chọn NGƯỜI nói / nhắc tới:</span>
+              <div id="b-subj-row" class="chip-row"></div>
+            </div>
+            <div class="builder-step">
+              <span class="builder-label">2. Chọn Ý MUỐN / HÀNH ĐỘNG:</span>
+              <div id="b-verb-row" class="chip-row"></div>
+            </div>
+            <div class="builder-step">
+              <span class="builder-label">3. Chọn THỨ BẠN CẦN:</span>
+              <div id="b-obj-row" class="chip-row"></div>
+            </div>
+
+            <div class="builder-output">
+              <div id="b-parts" class="builder-parts"></div>
+              <div id="b-out-en" class="builder-en"></div>
+              <div id="b-out-ph" class="ph-big"></div>
+              <div id="b-out-vi" class="muted"></div>
+              <p id="b-out-rule" class="tip-box"></p>
+              <div class="builder-actions">
+                <button id="btn-b-speak" class="btn btn-amber btn-sm" type="button">🔊 Nghe giọng Mỹ</button>
+                <button id="btn-b-slow-words" class="btn btn-sky btn-sm" type="button">🐢 Đọc tách từng từ</button>
+                <button id="btn-b-mic" class="btn btn-ghost btn-sm" type="button">🎤 Tập nói câu này</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step-by-Step Mini-Lessons Ladder -->
+        <section class="glass-card">
+          <div class="ladder-head">
+            <div>
+              <h3>🪜 Lộ Trình Bài Học Ngắn (Mỗi bài 5 từ · 5 phút)</h3>
+              <p class="muted-small">Học lần lượt từ Chặng 0 (Khởi động) → Chặng 6 (Tự nhiên như người Mỹ). Học xong bài nào hệ thống tự hẹn ngày ôn lại!</p>
+            </div>
+          </div>
+          <div id="learn-stage-pills" class="stage-stepper" role="tablist" aria-label="Chọn chặng bài học"></div>
+          <div id="learn-stage-banner" class="stage-note-bar"></div>
+          <div id="lessons-grid" class="lessons-grid"></div>
+        </section>
+      </div>
+
+      <!-- ==================== INTERACTIVE 4-STEP MINI-LESSON PLAYER ==================== -->
+      <div id="lesson-player" class="lesson-player hidden" aria-live="polite">
+        <div class="lp-topbar">
+          <button id="btn-lp-exit" class="btn btn-ghost btn-sm" type="button">← Danh sách bài</button>
+          <span id="lp-title" class="lp-title">Bài 1</span>
+          <span id="lp-step-pill" class="pill pill-amber">Bước 1/4</span>
         </div>
-        <p id="stage-goal-desc" class="stage-desc"></p>
-        <div id="unit-pills" class="chip-row" aria-label="Chọn chủ điểm"></div>
-      </div>
 
-      <div class="toolbar">
-        <div class="search-wrap">
-          <input id="search-input" type="search" placeholder="Tìm tiếng Anh, nghĩa Việt, IPA hoặc mẹo phát âm..." autocomplete="off" aria-label="Tìm kiếm bài học">
-          <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Xóa tìm kiếm">✕</button>
+        <div class="lp-steps-bar">
+          <span class="lp-step-dot is-active" data-step="1">1. Làm quen</span>
+          <span class="lp-step-dot" data-step="2">2. Nghe chọn</span>
+          <span class="lp-step-dot" data-step="3">3. Xếp câu</span>
+          <span class="lp-step-dot" data-step="4">4. Tập nói</span>
         </div>
-        <div class="toolbar-toggles">
-          <button id="btn-toggle-ph" class="toggle-chip is-on" type="button">🇻🇳 Mẹo đọc Việt: Bật</button>
-          <button id="btn-toggle-hide-vi" class="toggle-chip" type="button">👁 Ẩn nghĩa: Tắt</button>
-          <button id="btn-add-item" class="btn btn-amber btn-sm" type="button">+ Thêm mục</button>
+        <div class="progress-bar"><div id="lp-progress-fill" class="progress-fill" style="width:10%"></div></div>
+
+        <!-- STEP 1: LEARN CARD BY CARD -->
+        <div id="lp-step-1" class="glass-card lp-stage">
+          <div class="lp-card-meta">
+            <span id="lp1-counter" class="pill pill-sky">Từ 1 / 5</span>
+            <span class="muted-small">Nghe thật chậm và đọc nhẩm theo tiếng Việt nhé!</span>
+          </div>
+
+          <div id="lp1-en" class="lp-big-en"></div>
+          <div id="lp1-ph" class="ph-big"></div>
+          <div id="lp1-ipa" class="ipa-text hidden"></div>
+          <div id="lp1-vi" class="lp-big-vi"></div>
+
+          <div class="lp-audio-bar">
+            <button id="btn-lp1-speak" class="btn btn-amber" type="button">🔊 Nghe giọng Mỹ</button>
+            <button id="btn-lp1-slow" class="btn btn-sky" type="button">🐢 Nghe thật chậm</button>
+          </div>
+
+          <div class="lp-example-box">
+            <div class="lp-ex-head">
+              <span class="muted-small">Câu ví dụ ngắn:</span>
+              <button id="btn-lp1-word-by-word" class="btn btn-ghost btn-sm" type="button">🐢 Đọc tách từng từ</button>
+            </div>
+            <div id="lp1-ex-words" class="word-track"></div>
+            <p id="lp1-ex-vi" class="muted"></p>
+          </div>
+
+          <p id="lp1-tip" class="tip-box"></p>
+
+          <div class="lp-nav-footer">
+            <button id="btn-lp1-prev" class="btn btn-ghost" type="button">← Từ trước</button>
+            <button id="btn-lp1-next" class="btn btn-amber" type="button">Tiếp theo →</button>
+          </div>
         </div>
-      </div>
 
-      <div id="status-chips" class="chip-row" aria-label="Lọc trạng thái học">
-        <button class="chip is-active" data-status="all" type="button">Tất cả</button>
-        <button class="chip" data-status="due" type="button">⏰ Đến hạn ôn</button>
-        <button class="chip" data-status="new" type="button">Chưa học</button>
-        <button class="chip" data-status="learning" type="button">Đang nhớ</button>
-        <button class="chip" data-status="mastered" type="button">Thuộc sâu</button>
-        <button class="chip" data-status="starred" type="button">★ Đánh dấu</button>
-        <button class="chip" data-status="notes" type="button">📝 Có ghi chú</button>
-      </div>
+        <!-- STEP 2: LISTEN & PICK (3 GENTLE CHOICES) -->
+        <div id="lp-step-2" class="glass-card lp-stage hidden">
+          <div class="lp-card-meta">
+            <span id="lp2-counter" class="pill pill-sky">Nghe chọn 1 / 5</span>
+            <span class="muted-small">Nghe giọng Mỹ rồi chạm nghĩa tiếng Việt đúng!</span>
+          </div>
 
-      <div class="list-meta">
-        <span id="list-count" class="muted-small">Đang hiển thị 0 mục</span>
-        <span class="muted-small">Mẹo: Nhấn 🔊 nghe giọng Mỹ chuẩn rồi bấm 🎤 nói lại ngay!</span>
-      </div>
+          <div class="lp-listen-box">
+            <button id="btn-lp2-play" class="btn btn-amber btn-lg" type="button">🔊 Bấm để nghe giọng Mỹ</button>
+            <button id="btn-lp2-slow" class="btn btn-ghost btn-sm" type="button">🐢 Nghe chậm hơn</button>
+          </div>
 
-      <div id="cards-list" class="cards-grid"></div>
-      <div class="load-more-wrap">
-        <button id="btn-load-more" class="btn btn-ghost hidden" type="button">Xem thêm bài học</button>
+          <div id="lp2-choices" class="qz-choices"></div>
+          <div id="lp2-feedback" class="qz-feedback hidden">
+            <p id="lp2-fb-msg"></p>
+            <button id="btn-lp2-next" class="btn btn-amber btn-sm hidden" type="button">Câu tiếp theo →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: SENTENCE TILE PUZZLE -->
+        <div id="lp-step-3" class="glass-card lp-stage hidden">
+          <div class="lp-card-meta">
+            <span id="lp3-counter" class="pill pill-sky">Xếp câu 1 / 3</span>
+            <span class="muted-small">Chạm các mảnh chữ bên dưới để ghép thành câu tiếng Anh!</span>
+          </div>
+
+          <div class="puzzle-prompt">
+            <span class="muted-small">Hãy ghép câu có nghĩa là:</span>
+            <h3 id="lp3-vi"></h3>
+            <button id="btn-lp3-listen-hint" class="btn btn-ghost btn-sm" type="button">🔊 Nghe câu mẫu nếu quên</button>
+          </div>
+
+          <div id="lp3-answer-tray" class="puzzle-tray" aria-label="Câu bạn đang ghép"></div>
+          <div id="lp3-bank" class="puzzle-bank" aria-label="Các từ để chọn"></div>
+
+          <div class="lp-audio-bar">
+            <button id="btn-lp3-hint" class="btn btn-ghost btn-sm" type="button">💡 Gợi ý 1 từ</button>
+            <button id="btn-lp3-clear" class="btn btn-ghost btn-sm" type="button">↺ Xếp lại</button>
+            <button id="btn-lp3-check" class="btn btn-amber" type="button">Kiểm tra câu ✓</button>
+          </div>
+
+          <div id="lp3-feedback" class="qz-feedback hidden">
+            <p id="lp3-fb-msg"></p>
+            <button id="btn-lp3-next" class="btn btn-amber btn-sm hidden" type="button">Tiếp theo →</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: SPEAK ALOUD / SHADOWING -->
+        <div id="lp-step-4" class="glass-card lp-stage hidden">
+          <div class="lp-card-meta">
+            <span id="lp4-counter" class="pill pill-sky">Tập nói 1 / 3</span>
+            <span class="muted-small">Nghe mẫu rồi đọc to thành tiếng — đừng ngại sai nhé!</span>
+          </div>
+
+          <div id="lp4-en" class="lp-big-en"></div>
+          <div id="lp4-ph" class="ph-big"></div>
+          <div id="lp4-vi" class="muted"></div>
+
+          <div class="lp-audio-bar">
+            <button id="btn-lp4-speak" class="btn btn-sky" type="button">🔊 Nghe mẫu</button>
+            <button id="btn-lp4-words" class="btn btn-ghost btn-sm" type="button">🐢 Tách từng từ</button>
+          </div>
+
+          <div id="lp4-word-track" class="word-track"></div>
+
+          <div class="lp4-speak-actions">
+            <button id="btn-lp4-mic" class="btn btn-amber btn-lg" type="button">🎤 Bấm nói chấm điểm</button>
+            <button id="btn-lp4-self-ok" class="btn btn-success" type="button">✓ Mình đã đọc to theo rồi (Tiếp)</button>
+          </div>
+        </div>
+
+        <!-- STEP 5: LESSON COMPLETE -->
+        <div id="lp-step-done" class="glass-card qz-summary hidden">
+          <div class="done-stars" aria-hidden="true">⭐⭐⭐</div>
+          <h3 id="lp-done-title">🎉 Chúc mừng bạn hoàn thành bài học!</h3>
+          <p id="lp-done-msg" class="muted"></p>
+          <div id="lp-done-list" class="done-list"></div>
+          <div class="summary-actions">
+            <button id="btn-lp-next-lesson" class="btn btn-amber btn-lg" type="button">▶ Học tiếp bài sau ngay</button>
+            <button id="btn-lp-back-home" class="btn btn-ghost" type="button">Về danh sách bài</button>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ==================== VIEW 2: HỘI THOẠI MỸ (ROLEPLAY) ==================== -->
     <section id="view-roleplay" class="view" aria-label="Luyện hội thoại đóng vai kiểu Mỹ">
       <div class="glass-card section-intro">
-        <h2>💬 Studio Hội Thoại Mỹ Thực Chiến (12 Tình Huống A1 → C1)</h2>
-        <p class="muted">Nghe người Mỹ nói tự nhiên, bật <strong>Chế độ Đóng vai</strong> để ẩn lời thoại của bạn (Vai B) và dùng <strong>🎤 Mic</strong> nói trả lời chấm điểm ngay!</p>
+        <h2>💬 Studio Hội Thoại Mỹ Thực Chiến (14 Tình Huống: Số 0 → C1)</h2>
+        <p class="muted">Người mới hãy bắt đầu ngay bằng 2 đoạn <strong>Số 0 · Siêu dễ</strong> (mỗi câu chỉ 2–5 từ). Bật <strong>🎭 Đóng vai</strong> để tự nói phần của bạn!</p>
         <div id="rp-stage-pills" class="chip-row"></div>
       </div>
 
@@ -134,7 +275,7 @@
       <article id="rp-stage-box" class="glass-card rp-studio">
         <div class="rp-studio-head">
           <div>
-            <span id="rp-active-level" class="pill pill-sky">A1</span>
+            <span id="rp-active-level" class="pill pill-green">Số 0 · Siêu dễ</span>
             <h3 id="rp-active-title">Chọn một hội thoại bên trên</h3>
             <p id="rp-active-setting" class="muted-small"></p>
           </div>
@@ -146,106 +287,156 @@
 
         <div class="rp-controls">
           <button id="btn-rp-play-all" class="btn btn-amber btn-sm" type="button">▶ Nghe cả đoạn</button>
-          <button id="btn-rp-practice" class="toggle-chip" type="button">🎭 Đóng vai (Ẩn chữ vai B)</button>
+          <button id="btn-rp-practice" class="toggle-chip" type="button">🎭 Đóng vai (Ẩn vai B)</button>
           <button id="btn-rp-ph" class="toggle-chip is-on" type="button">🇻🇳 Mẹo đọc Việt</button>
-          <button id="btn-rp-speed" class="toggle-chip" type="button">🔊 1.0×</button>
+          <button id="btn-rp-speed" class="toggle-chip" type="button">🔊 0.85×</button>
         </div>
 
         <div id="rp-turns" class="rp-chat"></div>
       </article>
     </section>
 
-    <!-- ==================== VIEW 3: FLASHCARD 3D ==================== -->
-    <section id="view-flashcard" class="view" aria-label="Ôn tập Flashcard 3D">
-      <div class="glass-card filter-panel">
-        <div class="filter-grid">
-          <label class="field">
-            <span>Phạm vi chặng</span>
-            <select id="fc-stage"></select>
-          </label>
-          <label class="field">
-            <span>Bộ thẻ</span>
-            <select id="fc-mode">
-              <option value="smart">Thông minh (Ưu tiên đến hạn SRS)</option>
-              <option value="due">⏰ Chỉ mục đến hạn ôn</option>
-              <option value="new">Chỉ mục chưa học</option>
-              <option value="starred">Chỉ mục đánh dấu ★</option>
-              <option value="all">Tất cả trong chặng</option>
-            </select>
-          </label>
-        </div>
-        <div class="check-row">
-          <label class="check-item"><input id="fc-reverse" type="checkbox"> Mặt trước là Tiếng Việt (tự bật tiếng Anh)</label>
-          <label class="check-item"><input id="fc-autospeak" type="checkbox" checked> Tự đọc giọng Mỹ khi mở thẻ</label>
-        </div>
-      </div>
+    <!-- ==================== VIEW 3: SỔ TỪ & KHO BÀI HỌC (440 MỤC) ==================== -->
+    <section id="view-library" class="view" aria-label="Tra cứu toàn bộ sổ từ tiếng Anh Mỹ">
+      <div id="stage-stepper" class="stage-stepper" role="tablist" aria-label="Chọn chặng tra cứu"></div>
 
-      <div id="fc-empty" class="glass-card empty-box hidden">
-        <p id="fc-empty-msg">Không có thẻ nào trong bộ lọc này.</p>
-        <button id="btn-fc-reset-filter" class="btn btn-amber btn-sm" type="button">Chuyển sang bộ Thông minh</button>
-      </div>
-
-      <div id="fc-stage-wrap" class="fc-wrap">
-        <div class="fc-top-meta">
-          <span id="fc-progress" class="pill pill-slate">1 / 20</span>
-          <span id="fc-srs-badge" class="pill pill-sky">Chưa học</span>
-          <button id="btn-fc-star" class="icon-btn-sm" type="button" title="Đánh dấu sao" aria-label="Đánh dấu sao">☆</button>
-        </div>
-
-        <div id="fc-card" class="fc-scene" tabindex="0" role="button" aria-label="Chạm để lật thẻ">
-          <div class="fc-inner">
-            <div class="fc-face fc-front">
-              <span id="fc-front-tag" class="pill pill-amber">Chặng 0</span>
-              <div id="fc-front-main" class="fc-main-text"></div>
-              <div id="fc-front-ipa" class="ipa-text"></div>
-              <div id="fc-front-ph" class="ph-text"></div>
-              <div class="fc-audio-row">
-                <button id="btn-fc-speak" class="btn btn-sky btn-sm" type="button">🔊 Nghe Mỹ</button>
-                <button id="btn-fc-slow" class="btn btn-ghost btn-sm" type="button">🐢 Chậm</button>
-                <button id="btn-fc-mic" class="btn btn-ghost btn-sm" type="button">🎤 Nói thử</button>
-              </div>
-              <span class="fc-hint">Chạm vào thẻ để xem nghĩa & ví dụ · Vuốt trái/phải đổi thẻ</span>
-            </div>
-
-            <div class="fc-face fc-back">
-              <span class="pill pill-green">Nghĩa & Ví dụ Mỹ</span>
-              <div id="fc-back-vi" class="fc-vi-text"></div>
-              <div class="fc-example-box">
-                <div class="ex-head">
-                  <strong id="fc-back-ex"></strong>
-                  <button id="btn-fc-speak-ex" class="mini-speak" type="button" aria-label="Nghe câu ví dụ">🔊</button>
-                </div>
-                <p id="fc-back-exvi" class="muted-small"></p>
-              </div>
-              <p id="fc-back-tip" class="tip-box"></p>
-              <p id="fc-back-note" class="note-box hidden"></p>
-            </div>
+      <div id="stage-goal-card" class="glass-card stage-goal">
+        <div class="stage-goal-head">
+          <div>
+            <span id="stage-cefr-badge" class="pill pill-green">Số 0</span>
+            <h2 id="stage-title">Khởi động Số 0</h2>
           </div>
+          <span id="stage-stat" class="muted-small">0/80 đã học</span>
         </div>
+        <p id="stage-goal-desc" class="stage-desc"></p>
+        <div id="unit-pills" class="chip-row" aria-label="Chọn chủ điểm"></div>
+      </div>
 
-        <div class="srs-rate-grid" aria-label="Đánh giá mức nhớ SRS">
-          <button id="btn-fc-again" class="btn btn-danger" type="button">Quên<span>Ôn lại ngay</span></button>
-          <button id="btn-fc-hard" class="btn btn-warn" type="button">Hơi nhớ<span>Hẹn 1 ngày</span></button>
-          <button id="btn-fc-good" class="btn btn-success" type="button">Nhớ chắc<span id="fc-good-days">Hẹn 1 ngày</span></button>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input id="search-input" type="search" placeholder="Tìm tiếng Anh, nghĩa Việt hoặc mẹo đọc..." autocomplete="off" aria-label="Tìm kiếm bài học">
+          <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Xóa tìm kiếm">✕</button>
         </div>
+        <div class="toolbar-toggles">
+          <button id="btn-toggle-ph" class="toggle-chip is-on" type="button">🇻🇳 Mẹo đọc: Bật</button>
+          <button id="btn-toggle-ipa" class="toggle-chip" type="button">IPA: Ẩn</button>
+          <button id="btn-toggle-hide-vi" class="toggle-chip" type="button">👁 Ẩn nghĩa: Tắt</button>
+          <button id="btn-add-item" class="btn btn-amber btn-sm" type="button">+ Thêm mục</button>
+        </div>
+      </div>
 
-        <div class="fc-nav-row">
-          <button id="btn-fc-prev" class="btn btn-ghost btn-sm" type="button">← Thẻ trước</button>
-          <button id="btn-fc-flip" class="btn btn-ghost btn-sm" type="button">↻ Lật thẻ</button>
-          <button id="btn-fc-next" class="btn btn-ghost btn-sm" type="button">Thẻ sau →</button>
-        </div>
+      <div id="status-chips" class="chip-row" aria-label="Lọc trạng thái học">
+        <button class="chip is-active" data-status="all" type="button">Tất cả</button>
+        <button class="chip" data-status="due" type="button">⏰ Cần ôn</button>
+        <button class="chip" data-status="new" type="button">Chưa học</button>
+        <button class="chip" data-status="learning" type="button">Đang nhớ</button>
+        <button class="chip" data-status="mastered" type="button">Thuộc sâu</button>
+        <button class="chip" data-status="starred" type="button">★ Đánh dấu</button>
+        <button class="chip" data-status="notes" type="button">📝 Ghi chú</button>
+      </div>
+
+      <div class="list-meta">
+        <span id="list-count" class="muted-small">Đang hiển thị 0 mục</span>
+      </div>
+
+      <div id="cards-list" class="cards-grid"></div>
+      <div class="load-more-wrap">
+        <button id="btn-load-more" class="btn btn-ghost hidden" type="button">Xem thêm bài học</button>
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: KIỂM TRA & GHÉP THẺ ==================== -->
-    <section id="view-quiz" class="view" aria-label="Kiểm tra phản xạ và Ghép thẻ">
-      <div class="subtab-bar">
-        <button id="btn-sub-quiz" class="subtab is-active" type="button">🎧 Trắc nghiệm & Nghe Mỹ</button>
-        <button id="btn-sub-match" class="subtab" type="button">⚡ Ghép thẻ tính giờ</button>
+    <!-- ==================== VIEW 4: LUYỆN TẬP (FLASHCARD + QUIZ + MATCH) ==================== -->
+    <section id="view-practice" class="view" aria-label="Luyện tập trí nhớ và phản xạ">
+      <div class="subtab-bar three">
+        <button id="btn-sub-fc" class="subtab is-active" type="button">🃏 Flashcard</button>
+        <button id="btn-sub-quiz" class="subtab" type="button">🎧 Trắc nghiệm</button>
+        <button id="btn-sub-match" class="subtab" type="button">⚡ Ghép thẻ</button>
       </div>
 
-      <!-- QUIZ PANE -->
-      <div id="quiz-pane">
+      <!-- PANE A: FLASHCARD 3D -->
+      <div id="fc-pane">
+        <div class="glass-card filter-panel">
+          <div class="filter-grid">
+            <label class="field">
+              <span>Chọn chặng</span>
+              <select id="fc-stage"></select>
+            </label>
+            <label class="field">
+              <span>Bộ thẻ ôn</span>
+              <select id="fc-mode">
+                <option value="smart">Thông minh (Ưu tiên cần ôn)</option>
+                <option value="due">⏰ Chỉ mục đến hạn ôn</option>
+                <option value="new">Chỉ mục chưa học</option>
+                <option value="starred">Chỉ mục đánh dấu ★</option>
+                <option value="all">Tất cả trong chặng</option>
+              </select>
+            </label>
+          </div>
+          <div class="check-row">
+            <label class="check-item"><input id="fc-reverse" type="checkbox"> Mặt trước Tiếng Việt (tự nhớ tiếng Anh)</label>
+            <label class="check-item"><input id="fc-autospeak" type="checkbox" checked> Tự đọc giọng Mỹ</label>
+          </div>
+        </div>
+
+        <div id="fc-empty" class="glass-card empty-box hidden">
+          <p id="fc-empty-msg">Không có thẻ nào trong bộ lọc này.</p>
+          <button id="btn-fc-reset-filter" class="btn btn-amber btn-sm" type="button">Chuyển sang bộ Thông minh</button>
+        </div>
+
+        <div id="fc-stage-wrap" class="fc-wrap">
+          <div class="fc-top-meta">
+            <span id="fc-progress" class="pill pill-slate">1 / 20</span>
+            <span id="fc-srs-badge" class="pill pill-sky">Chưa học</span>
+            <button id="btn-fc-star" class="icon-btn-sm" type="button" title="Đánh dấu sao" aria-label="Đánh dấu sao">☆</button>
+          </div>
+
+          <div id="fc-card" class="fc-scene" tabindex="0" role="button" aria-label="Chạm để lật thẻ">
+            <div class="fc-inner">
+              <div class="fc-face fc-front">
+                <span id="fc-front-tag" class="pill pill-amber">Khởi động</span>
+                <div id="fc-front-main" class="fc-main-text"></div>
+                <div id="fc-front-ph" class="ph-big"></div>
+                <div id="fc-front-ipa" class="ipa-text"></div>
+                <div class="fc-audio-row">
+                  <button id="btn-fc-speak" class="btn btn-sky btn-sm" type="button">🔊 Nghe Mỹ</button>
+                  <button id="btn-fc-slow" class="btn btn-ghost btn-sm" type="button">🐢 Chậm</button>
+                  <button id="btn-fc-mic" class="btn btn-ghost btn-sm" type="button">🎤 Nói thử</button>
+                </div>
+                <span class="fc-hint">Chạm vào thẻ để xem nghĩa · Vuốt trái/phải đổi thẻ</span>
+              </div>
+
+              <div class="fc-face fc-back">
+                <span class="pill pill-green">Nghĩa & Ví dụ</span>
+                <div id="fc-back-vi" class="fc-vi-text"></div>
+                <div class="fc-example-box">
+                  <div class="ex-head">
+                    <strong id="fc-back-ex"></strong>
+                    <button id="btn-fc-speak-ex" class="mini-speak" type="button" aria-label="Nghe câu ví dụ">🔊</button>
+                  </div>
+                  <p id="fc-back-exvi" class="muted-small"></p>
+                </div>
+                <p id="fc-back-tip" class="tip-box"></p>
+                <p id="fc-back-note" class="note-box hidden"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="srs-rate-grid" aria-label="Đánh giá mức nhớ">
+            <button id="btn-fc-again" class="btn btn-danger" type="button">Quên<span>Ôn lại ngay</span></button>
+            <button id="btn-fc-hard" class="btn btn-warn" type="button">Hơi nhớ<span>Hẹn 1 ngày</span></button>
+            <button id="btn-fc-good" class="btn btn-success" type="button">Nhớ chắc<span id="fc-good-days">Hẹn 1 ngày</span></button>
+          </div>
+
+          <div class="fc-nav-row">
+            <button id="btn-fc-prev" class="btn btn-ghost btn-sm" type="button">← Thẻ trước</button>
+            <button id="btn-fc-flip" class="btn btn-ghost btn-sm" type="button">↻ Lật thẻ</button>
+            <button id="btn-fc-next" class="btn btn-ghost btn-sm" type="button">Thẻ sau →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE B: QUIZ -->
+      <div id="quiz-pane" class="hidden">
         <div class="glass-card filter-panel">
           <div class="filter-grid">
             <label class="field">
@@ -253,11 +444,11 @@
               <select id="qz-stage"></select>
             </label>
             <label class="field">
-              <span>Hình thức kiểm tra</span>
+              <span>Hình thức</span>
               <select id="qz-dir">
                 <option value="listen2vi">🎧 Nghe giọng Mỹ → Chọn nghĩa Việt</option>
-                <option value="en2vi">Tiếng Anh → Chọn nghĩa Việt</option>
-                <option value="vi2en">Tiếng Việt → Chọn tiếng Anh Mỹ</option>
+                <option value="en2vi">Nhìn tiếng Anh → Chọn nghĩa Việt</option>
+                <option value="vi2en">Nhìn tiếng Việt → Chọn tiếng Anh Mỹ</option>
               </select>
             </label>
             <label class="field">
@@ -270,7 +461,7 @@
             </label>
           </div>
           <div class="check-row between">
-            <label class="check-item"><input id="qz-due-only" type="checkbox"> ⏰ Chỉ kiểm tra mục đến hạn ôn</label>
+            <label class="check-item"><input id="qz-due-only" type="checkbox"> ⏰ Chỉ kiểm tra mục cần ôn</label>
             <button id="btn-qz-start" class="btn btn-amber btn-sm" type="button">Bắt đầu làm bài</button>
           </div>
         </div>
@@ -284,11 +475,11 @@
 
           <div id="qz-prompt-box" class="qz-prompt">
             <div id="qz-listen-controls" class="qz-listen-controls hidden">
-              <button id="btn-qz-play" class="btn btn-sky" type="button">🔊 Nghe giọng Mỹ (1.0×)</button>
-              <button id="btn-qz-slow" class="btn btn-ghost btn-sm" type="button">🐢 Nghe chậm (0.72×)</button>
+              <button id="btn-qz-play" class="btn btn-sky" type="button">🔊 Nghe giọng Mỹ</button>
+              <button id="btn-qz-slow" class="btn btn-ghost btn-sm" type="button">🐢 Nghe chậm</button>
             </div>
             <h3 id="qz-prompt-text"></h3>
-            <div id="qz-prompt-sub" class="ipa-text"></div>
+            <div id="qz-prompt-sub" class="ph-text"></div>
           </div>
 
           <div id="qz-choices" class="qz-choices"></div>
@@ -314,7 +505,7 @@
         </div>
       </div>
 
-      <!-- MATCH GAME PANE -->
+      <!-- PANE C: MATCH GAME -->
       <div id="match-pane" class="hidden">
         <div class="glass-card filter-panel">
           <div class="filter-grid">
@@ -349,16 +540,16 @@
     <!-- ==================== VIEW 5: TIẾN ĐỘ & SAO LƯU ==================== -->
     <section id="view-progress" class="view" aria-label="Tiến độ học và sao lưu dữ liệu">
       <div class="glass-card">
-        <h2>📊 Tổng Quan Hành Trình 0 → Tiếng Anh Mỹ C1</h2>
+        <h2>📊 Hành Trình Của Bạn (Số 0 → Nói Như Người Mỹ)</h2>
         <div class="overall-prog-row">
-          <span id="prog-overall-label">0 / 360 mục đã học (0%)</span>
+          <span id="prog-overall-label">0 / 440 mục đã học (0%)</span>
           <strong id="prog-streak-text">Chuỗi 0 ngày 🔥</strong>
         </div>
         <div class="progress-bar lg"><div id="prog-overall-bar" class="progress-fill" style="width:0%"></div></div>
         <div class="srs-legend-grid">
           <div class="legend-box"><span class="dot dot-green"></span> Thuộc sâu: <strong id="prog-mastered">0</strong></div>
           <div class="legend-box"><span class="dot dot-sky"></span> Đang nhớ: <strong id="prog-learning">0</strong></div>
-          <div class="legend-box"><span class="dot dot-amber"></span> Đến hạn ôn: <strong id="prog-due">0</strong></div>
+          <div class="legend-box"><span class="dot dot-amber"></span> Cần ôn: <strong id="prog-due">0</strong></div>
           <div class="legend-box"><span class="dot dot-slate"></span> Chưa học: <strong id="prog-new">0</strong></div>
         </div>
       </div>
@@ -367,7 +558,7 @@
 
       <div class="glass-card data-tools">
         <h3>💾 Lưu trữ, Xuất sổ tay & Chia sẻ</h3>
-        <p class="muted-small">Toàn bộ tiến độ SRS, ghi chú và mục bạn tự thêm lưu ngay trên máy (dùng được cả khi mất mạng). Nên sao lưu file JSON định kỳ khi đổi điện thoại.</p>
+        <p class="muted-small">Toàn bộ bài học đã xong, lịch nhắc ôn và ghi chú lưu ngay trên máy của bạn (dùng được khi mất mạng).</p>
         <div class="tools-grid">
           <button id="btn-export-md" class="btn btn-amber" type="button">📄 Xuất Sổ tay Markdown (.md)</button>
           <button id="btn-export-json" class="btn btn-sky" type="button">⬇ Sao lưu tiến độ (.json)</button>
@@ -382,12 +573,12 @@
     </section>
   </main>
 
-  <!-- Mobile Bottom Nav (5 tabs) -->
+  <!-- Mobile Bottom Nav (5 clean tabs) -->
   <nav class="bottom-nav" aria-label="Thanh điều hướng di động">
-    <button class="bnav-btn is-active" data-view="roadmap" type="button"><span>🗺</span><small>Lộ trình</small></button>
+    <button class="bnav-btn is-active" data-view="learn" type="button"><span>🌱</span><small>Học ngay</small></button>
     <button class="bnav-btn" data-view="roleplay" type="button"><span>💬</span><small>Hội thoại</small></button>
-    <button class="bnav-btn" data-view="flashcard" type="button"><span>🃏</span><small>Flashcard</small></button>
-    <button class="bnav-btn" data-view="quiz" type="button"><span>🎯</span><small>Kiểm tra</small></button>
+    <button class="bnav-btn" data-view="library" type="button"><span>📚</span><small>Sổ từ</small></button>
+    <button class="bnav-btn" data-view="practice" type="button"><span>🎯</span><small>Luyện tập</small></button>
     <button class="bnav-btn" data-view="progress" type="button"><span>📊</span><small>Tiến độ</small></button>
   </nav>
 
@@ -396,29 +587,29 @@
     <div class="modal-backdrop" data-close="modal-speak"></div>
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3 id="speak-modal-title">🎤 Luyện Nói Giọng Mỹ (en-US)</h3>
+        <h3 id="speak-modal-title">🎤 Tập Nói Giọng Mỹ (en-US)</h3>
         <button class="icon-btn-sm" data-close="modal-speak" type="button" aria-label="Đóng">✕</button>
       </div>
       <div class="speak-body">
-        <p class="muted-small">Nghe mẫu rồi nhấn Mic và đọc to, rõ tự nhiên:</p>
+        <p class="muted-small">Nghe mẫu rồi bấm Mic và đọc to theo — đừng sợ sai nhé:</p>
         <div id="speak-target" class="speak-target"></div>
+        <div id="speak-ph" class="ph-big"></div>
         <div id="speak-ipa" class="ipa-text"></div>
-        <div id="speak-ph" class="ph-text"></div>
         <div id="speak-vi" class="muted-small"></div>
 
         <div class="speak-sample-row">
-          <button id="btn-speak-sample" class="btn btn-sky btn-sm" type="button">🔊 Nghe mẫu (1.0×)</button>
-          <button id="btn-speak-sample-slow" class="btn btn-ghost btn-sm" type="button">🐢 Nghe chậm (0.72×)</button>
+          <button id="btn-speak-sample" class="btn btn-sky btn-sm" type="button">🔊 Nghe mẫu</button>
+          <button id="btn-speak-sample-slow" class="btn btn-ghost btn-sm" type="button">🐢 Nghe chậm</button>
         </div>
 
         <div class="mic-center">
-          <button id="btn-mic-toggle" class="mic-circle" type="button">🎤 Bắt đầu nói</button>
+          <button id="btn-mic-toggle" class="mic-circle" type="button">🎤 Bấm để nói</button>
           <p id="speak-status" class="muted-small">Sẵn sàng nghe giọng tiếng Anh Mỹ của bạn.</p>
         </div>
 
         <div id="speak-result" class="speak-result hidden">
           <div class="speak-score-row">
-            <span>Độ khớp phát âm:</span>
+            <span>Độ rõ phát âm:</span>
             <strong id="speak-score-val" class="score-pill">0%</strong>
           </div>
           <p id="speak-heard" class="muted-small"></p>
@@ -451,37 +642,37 @@
         </div>
         <label class="field">
           <span>Tiếng Anh Mỹ *</span>
-          <input id="edit-en" type="text" required placeholder="vd: Can I get a coffee to go?">
+          <input id="edit-en" type="text" required placeholder="vd: Water, please.">
         </label>
         <div class="filter-grid">
           <label class="field">
-            <span>Phiên âm IPA Mỹ</span>
-            <input id="edit-ipa" type="text" placeholder="vd: /kæn aɪ ɡɛt.../">
+            <span>Mẹo đọc tiếng Việt</span>
+            <input id="edit-ph" type="text" placeholder="vd: woa-đờ, p-li-z">
           </label>
           <label class="field">
-            <span>Mẹo đọc tiếng Việt</span>
-            <input id="edit-ph" type="text" placeholder="vd: ken ai ge-đờ...">
+            <span>Phiên âm IPA (tùy chọn)</span>
+            <input id="edit-ipa" type="text" placeholder="vd: /ˈwɔː.ɾɚ pliːz/">
           </label>
         </div>
         <label class="field">
           <span>Nghĩa tiếng Việt *</span>
-          <input id="edit-vi" type="text" required placeholder="vd: Cho tôi một ly cà phê mang đi?">
+          <input id="edit-vi" type="text" required placeholder="vd: Cho tôi nước uống nhé.">
         </label>
         <label class="field">
-          <span>Câu ví dụ thực tế (English)</span>
-          <input id="edit-ex" type="text" placeholder="vd: Hi! Can I get an iced latte to go, please?">
+          <span>Câu ví dụ ngắn (English)</span>
+          <input id="edit-ex" type="text" placeholder="vd: Cold water, please.">
         </label>
         <label class="field">
           <span>Dịch câu ví dụ</span>
-          <input id="edit-exvi" type="text" placeholder="vd: Chào bạn! Cho mình một ly latte đá mang đi nhé?">
+          <input id="edit-exvi" type="text" placeholder="vd: Cho tôi nước lạnh nhé.">
         </label>
         <label class="field">
-          <span>Mẹo phát âm / Văn hóa Mỹ</span>
-          <textarea id="edit-tip" rows="2" placeholder="vd: Người Mỹ luôn dùng 'to go' thay vì 'take away'."></textarea>
+          <span>Mẹo phát âm / Ghi nhớ</span>
+          <textarea id="edit-tip" rows="2"></textarea>
         </label>
         <label class="field">
           <span>Ghi chú cá nhân của bạn</span>
-          <textarea id="edit-note" rows="2" placeholder="Ghi lại tình huống bạn hay gặp để nhớ nhanh hơn..."></textarea>
+          <textarea id="edit-note" rows="2"></textarea>
         </label>
         <div class="modal-actions">
           <button id="btn-edit-delete" class="btn btn-danger-outline btn-sm hidden" type="button">Xóa mục tự thêm</button>
@@ -501,9 +692,9 @@
         <button class="icon-btn-sm" data-close="modal-share" type="button" aria-label="Đóng">✕</button>
       </div>
       <div class="share-body">
-        <p class="muted-small">Gửi đường link dưới đây cho bạn bè mở học trực tiếp trên điện thoại hoặc máy tính (không cần cài đặt, không cần tài khoản):</p>
+        <p class="muted-small">Gửi đường link dưới đây cho bạn bè mở học ngay trên điện thoại (miễn phí, không cần tạo tài khoản):</p>
         <div class="share-box">
-          <span class="muted-small">Link toàn bộ lộ trình (Số 0 → C1):</span>
+          <span class="muted-small">Link toàn bộ lộ trình (Số 0 → Nói như người Mỹ):</span>
           <input id="share-url-all" type="text" readonly aria-label="Link toàn bộ lộ trình">
           <div class="share-btns">
             <button id="btn-copy-all" class="btn btn-amber btn-sm" type="button">📋 Sao chép link</button>
@@ -511,7 +702,7 @@
           </div>
         </div>
         <div class="share-box">
-          <span class="muted-small">Link mở đúng Chặng / Chủ điểm đang xem:</span>
+          <span class="muted-small">Link mở đúng chặng đang xem:</span>
           <input id="share-url-cur" type="text" readonly aria-label="Link chặng đang xem">
           <button id="btn-copy-cur" class="btn btn-ghost btn-sm" type="button">📋 Sao chép link chặng này</button>
         </div>
