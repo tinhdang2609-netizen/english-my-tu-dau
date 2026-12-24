@@ -1,0 +1,18 @@
+{
+  "name": "Tiếng Anh Mỹ Từ Số 0 — Giao Tiếp Thành Thạo",
+  "short_name": "Anh Mỹ 0→C1",
+  "description": "Lộ trình học tiếng Anh Mỹ (en-US) từ con số 0 đến giao tiếp bản xứ: 360 mục 6 chặng, 12 hội thoại đóng vai, luyện nghe giọng Mỹ, luyện nói chấm điểm & ôn tập SRS.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
