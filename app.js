@@ -1,4 +1,4 @@
-/* Tiếng Anh Mỹ Từ Số 0 v2 — Beginner-First Guided Learning & Zero-XSS App Controller */
+/* Tiếng Anh Từ Số 0 v2.1 — Beginner-First Guided Learning & Zero-XSS App Controller */
 (function () {
   "use strict";
 
@@ -128,17 +128,16 @@
     return { id: unitId, title: unitId, stage: 0, stageTitle: "0 · Khởi động" };
   }
 
-  // ==================== AMERICAN ENGLISH TTS (en-US) ====================
+  // ==================== ENGLISH TTS (ANY CLEAR ENGLISH VOICE) ====================
   function pickUsVoice() {
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
-    const usVoices = voices.filter((v) => /^en[-_]US$/i.test(v.lang));
-    const preferredNames = /google us english|samantha|ava|allison|aria|jenny|guy|alex|natural|enhanced/i;
+    const enVoices = voices.filter((v) => /^en\b/i.test(v.lang));
+    const preferredNames = /google.*english|samantha|daniel|ava|aria|jenny|guy|alex|natural|enhanced/i;
     return (
-      usVoices.find((v) => preferredNames.test(v.name)) ||
-      usVoices[0] ||
-      voices.find((v) => /^en/i.test(v.lang)) ||
+      enVoices.find((v) => preferredNames.test(v.name)) ||
+      enVoices[0] ||
       null
     );
   }
@@ -179,9 +178,13 @@
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = "en-US";
       const voice = cachedUsVoice || pickUsVoice();
-      if (voice) utter.voice = voice;
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang || "en";
+      } else {
+        utter.lang = "en";
+      }
       utter.rate = rateOverride || userState.speechRate || 0.85;
       utter.pitch = 1.0;
       if (onEnd) {
@@ -242,7 +245,7 @@
 
   function applyModeUI() {
     const btn = $("btn-mode");
-    btn.textContent = userState.beginnerMode ? "🌱 Số 0" : "🚀 Bản xứ";
+    btn.textContent = userState.beginnerMode ? "🌱 Số 0" : "🚀 Nâng cao";
     btn.classList.toggle("is-beginner", userState.beginnerMode);
 
     $("btn-rp-speed").textContent =
@@ -658,7 +661,7 @@
     $("lp-progress-fill").style.width = "100%";
     $("lp-done-title").textContent = `🎉 Tuyệt vời! Bạn đã hoàn thành Bài ${activeLesson.num}!`;
     $("lp-done-msg").textContent =
-      `Bạn vừa làm quen, nghe chọn, xếp câu và tập nói ${activeLesson.items.length} mục chuẩn giọng Mỹ. Hệ thống đã tự đặt lịch nhắc ôn vào ngày mai để bạn nhớ chắc không quên!`;
+      `Bạn vừa làm quen, nghe chọn, xếp câu và tập nói ${activeLesson.items.length} mục tiếng Anh. Hệ thống đã tự đặt lịch nhắc ôn vào ngày mai để bạn nhớ chắc không quên!`;
 
     const list = $("lp-done-list");
     list.textContent = "";
@@ -694,9 +697,9 @@
       { id: 0, label: "🌱 Số 0 · Siêu dễ" },
       { id: 2, label: "A1 Sinh tồn" },
       { id: 3, label: "A2 Đời thường" },
-      { id: 4, label: "B1 Giọng Mỹ" },
+      { id: 4, label: "B1 Phản xạ" },
       { id: 5, label: "B2 Công việc" },
-      { id: 6, label: "C1 Bản xứ" }
+      { id: 6, label: "C1 Tự nhiên" }
     ];
     for (const opt of stageOpts) {
       const c = el("button", `chip${rpStageFilter === opt.id ? " is-active" : ""}`, opt.label);
@@ -750,7 +753,7 @@
 
       const bHead = el("div", "rp-bubble-head");
       bHead.append(
-        el("strong", "muted-small", turn.spk === "A" ? `🇺🇸 ${active.roleA}` : `🗣 ${active.roleB}`),
+        el("strong", "muted-small", turn.spk === "A" ? `💬 ${active.roleA}` : `🗣 ${active.roleB}`),
         el("span", "muted-small", `#${idx + 1}`)
       );
       bubble.append(bHead);
@@ -882,9 +885,9 @@
 
     if (libStage === "all") {
       $("stage-cefr-badge").textContent = "0 → C1";
-      $("stage-title").textContent = `Toàn bộ Sổ từ Tiếng Anh Mỹ (${items.length} mục)`;
+      $("stage-title").textContent = `Toàn bộ Sổ từ Tiếng Anh (${items.length} mục)`;
       $("stage-stat").textContent = `${prog.learned}/${prog.total} đã học (${prog.pct}%)`;
-      $("stage-goal-desc").textContent = "Tra cứu nhanh, nghe giọng Mỹ, đọc tách từng từ hoặc thêm cụm câu cá nhân của riêng bạn.";
+      $("stage-goal-desc").textContent = "Tra cứu nhanh, nghe tiếng Anh, đọc tách từng từ hoặc thêm cụm câu cá nhân của riêng bạn.";
     } else {
       const meta = getStageMeta(libStage);
       const st = prog.byStage[libStage] || { learned: 0, total: 0 };
@@ -1012,7 +1015,7 @@
 
     const actions = el("div", "card-actions");
 
-    const btnSpeak = el("button", "act-btn is-speak", "🔊 Mỹ");
+    const btnSpeak = el("button", "act-btn is-speak", "🔊 Nghe");
     btnSpeak.type = "button";
     btnSpeak.addEventListener("click", () => speakUS(Core.cleanEnglishForSpeech(item.en, item.ex), userState.speechRate));
 
@@ -1144,7 +1147,7 @@
 
     if (rev) {
       $("fc-front-main").textContent = item.vi;
-      $("fc-front-ph").textContent = "Hãy tự nói câu tiếng Anh Mỹ tương ứng!";
+      $("fc-front-ph").textContent = "Hãy tự nói câu tiếng Anh tương ứng!";
       $("fc-front-ipa").textContent = "";
       $("fc-back-vi").textContent = `${item.en} (${item.ph})`;
     } else {
@@ -1232,7 +1235,7 @@
     const listenBox = $("qz-listen-controls");
     if (q.direction === "listen2vi") {
       listenBox.classList.remove("hidden");
-      $("qz-prompt-text").textContent = "🎧 Nghe giọng Mỹ và chọn nghĩa đúng";
+      $("qz-prompt-text").textContent = "🎧 Nghe tiếng Anh và chọn nghĩa đúng";
       $("qz-prompt-sub").textContent = "Nhấn loa để nghe lại hoặc nghe chậm";
       speakUS(q.speakText, userState.speechRate);
     } else if (q.direction === "en2vi") {
@@ -1243,7 +1246,7 @@
     } else {
       listenBox.classList.add("hidden");
       $("qz-prompt-text").textContent = q.prompt;
-      $("qz-prompt-sub").textContent = "Chọn câu tiếng Anh Mỹ đúng";
+      $("qz-prompt-sub").textContent = "Chọn câu tiếng Anh đúng";
     }
 
     const choicesBox = $("qz-choices");
@@ -1508,7 +1511,7 @@
         "Trình duyệt này chưa hỗ trợ Micro (Web Speech API). Hãy mở bằng Chrome/Safari hoặc bấm Nghe mẫu rồi tự đọc to theo nhé!";
       $("btn-mic-toggle").disabled = true;
     } else {
-      $("speak-status").textContent = "Bấm nút Mic bên trên và đọc to câu tiếng Anh Mỹ.";
+      $("speak-status").textContent = "Bấm nút Mic bên trên và đọc to câu tiếng Anh.";
       $("btn-mic-toggle").disabled = false;
     }
     $("modal-speak").classList.remove("hidden");
@@ -1550,7 +1553,7 @@
       const btn = $("btn-mic-toggle");
       btn.classList.add("is-listening");
       btn.textContent = "⏹ Đang nghe... (nói ngay)";
-      $("speak-status").textContent = "Đang thu âm giọng tiếng Anh Mỹ (en-US)...";
+      $("speak-status").textContent = "Đang thu âm giọng tiếng Anh của bạn...";
 
       recognition.onresult = (event) => {
         const spoken = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : "";
@@ -1567,7 +1570,7 @@
 
         $("speak-coach").textContent =
           res.score >= 80
-            ? "🔥 Phát âm rõ và chuẩn Mỹ lắm!"
+            ? "🔥 Phát âm rất rõ và tự nhiên!"
             : res.score >= 55
               ? "👍 Tốt rồi! Đọc rõ thêm các từ màu đỏ rồi thử lại nhé."
               : "💡 Bấm '🐢 Nghe chậm' trước rồi đọc từng từ một thật chậm nhé!";
@@ -1615,7 +1618,7 @@
 
   function openEditModal(item) {
     const isNew = !item;
-    $("edit-modal-title").textContent = isNew ? "+ Thêm từ / câu tiếng Anh Mỹ mới" : "✎ Chỉnh sửa & Ghi chú cá nhân";
+    $("edit-modal-title").textContent = isNew ? "+ Thêm từ / câu tiếng Anh mới" : "✎ Chỉnh sửa & Ghi chú cá nhân";
     $("edit-id").value = isNew ? "" : item.id;
 
     populateStageSelect($("edit-stage"), false);
@@ -1707,7 +1710,7 @@
       } else {
         userState.showIpa = true;
         userState.speechRate = 1.0;
-        showToast("Đã bật chế độ Bản xứ: hiện IPA Mỹ đầy đủ, tốc độ chuẩn 1.0×.");
+        showToast("Đã bật chế độ Nâng cao: hiện đầy đủ IPA, tốc độ tự nhiên 1.0×.");
       }
       saveState();
       applyModeUI();
@@ -2045,11 +2048,11 @@
 
     // Export / Import / Reset
     $("btn-export-md").addEventListener("click", () => {
-      downloadFile("tieng-anh-my-tu-so-0.md", Core.exportToMarkdown(getAllItems(), DATA.stages, userState), "text/markdown;charset=utf-8");
+      downloadFile("tieng-anh-tu-so-0.md", Core.exportToMarkdown(getAllItems(), DATA.stages, userState), "text/markdown;charset=utf-8");
       showToast("Đã tải xuống Sổ tay Markdown (.md)!");
     });
     $("btn-export-json").addEventListener("click", () => {
-      downloadFile("tieng-anh-my-backup.json", JSON.stringify(userState, null, 2), "application/json;charset=utf-8");
+      downloadFile("tieng-anh-tu-so-0-backup.json", JSON.stringify(userState, null, 2), "application/json;charset=utf-8");
       showToast("Đã tải xuống bản sao lưu tiến độ (.json)!");
     });
     $("input-import-json").addEventListener("change", (e) => {
@@ -2153,8 +2156,8 @@
       if (navigator.share) {
         try {
           await navigator.share({
-            title: "Tiếng Anh Mỹ Từ Số 0 — Cầm Tay Chỉ Việc",
-            text: "Học tiếng Anh Mỹ từ con số 0 tuyệt đối cho người chưa biết gì (bài ngắn 5 phút, tự ghép câu 3 chạm, đọc tách từng từ, 14 hội thoại Mỹ):",
+            title: "Tiếng Anh Từ Số 0 — Cầm Tay Chỉ Việc",
+            text: "Học tiếng Anh từ con số 0 tuyệt đối cho người chưa biết gì (bài ngắn 5 phút, tự ghép câu 3 chạm, đọc tách từng từ, 14 hội thoại thực tế):",
             url
           });
         } catch {

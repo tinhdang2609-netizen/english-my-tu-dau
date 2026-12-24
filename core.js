@@ -1,4 +1,4 @@
-/* Pure, zero-dependency core logic for Tiếng Anh Mỹ Từ Số 0 v2 (Browser + Node ESM/CJS). */
+/* Pure, zero-dependency core logic for Tiếng Anh Từ Số 0 (Browser + Node ESM/CJS). */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) {
@@ -442,7 +442,7 @@
       en = `Can ${subLower} have ${objEn}, please?`;
       ph = `ken ${s.ph} hev ${objPh}, p-li-z?`;
       vi = `Cho ${s.vi.toLowerCase()} xin ${objVi} được không ạ?`;
-      ruleVi = `Câu xin đồ cực lịch sự kiểu Mỹ: "Can + người + have + thứ cần, please?" — dùng được ở mọi quán ăn & cửa hàng!`;
+      ruleVi = `Câu xin đồ cực lịch sự: "Can + người + have + thứ cần, please?" — dùng được ở mọi quán ăn & cửa hàng!`;
       parts = [
         { en: `Can ${subLower} have`, vi: `Cho ${s.vi.toLowerCase()} xin`, role: "verb" },
         { en: objEn, vi: objVi, role: "obj" },
@@ -835,7 +835,7 @@
   function exportToMarkdown(items, stages, state, nowMs) {
     const prog = computeProgress(items, stages, state, nowMs);
     const lines = [
-      "# Sổ Tay Tiếng Anh Mỹ Từ Số 0 (en-US · v2)",
+      "# Sổ Tay Tiếng Anh Từ Số 0",
       "",
       `- **Tổng số mục:** ${prog.total} | **Đã học:** ${prog.learned} (${prog.pct}%) | **Thuộc sâu:** ${prog.mastered} | **Đến hạn ôn:** ${prog.due} | **Đánh dấu ★:** ${prog.starred}`,
       ""
@@ -845,7 +845,7 @@
       if (!stItems.length) continue;
       lines.push(`## ${s.title} (${s.cefr} · ${stItems.length} mục)`);
       lines.push("");
-      lines.push("| Trạng thái | Tiếng Anh Mỹ | Mẹo đọc Việt | IPA | Nghĩa tiếng Việt | Ghi chú |");
+      lines.push("| Trạng thái | Tiếng Anh | Mẹo đọc Việt | IPA | Nghĩa tiếng Việt | Ghi chú |");
       lines.push("|---|---|---|---|---|---|");
       for (const it of stItems) {
         const info = getSrsInfo(state, it.id, nowMs);

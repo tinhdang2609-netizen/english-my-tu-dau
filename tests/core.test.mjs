@@ -16,8 +16,8 @@ const DATA = sandbox.window.EN_DATA;
 // 1. Dataset integrity (v2: 440 items, 7 stages, 19 units, 14 roleplays)
 assert.equal(DATA.stages.length, 7, "Must have 7 stages (0..6)");
 assert.equal(DATA.items.length, 440, "Must have 440 core items");
-assert.equal(DATA.roleplays.length, 14, "Must have 14 American roleplays");
-assert.equal(DATA.meta.accent, "en-US");
+assert.equal(DATA.roleplays.length, 14, "Must have 14 roleplays");
+assert.equal(DATA.meta.accent, "en");
 const totalUnits = DATA.stages.reduce((acc, s) => acc + s.units.length, 0);
 assert.equal(totalUnits, 19, "Must have 19 units");
 assert.equal(DATA.stages[0].count, 80, "Stage 0 Absolute Zero must have 80 starter items");
@@ -125,7 +125,7 @@ assert.equal(clean.showIpa, true);
 
 // 9. Markdown export UTF-8
 const md = Core.exportToMarkdown(DATA.items, DATA.stages, srsState, t0);
-assert.ok(md.includes("# Sổ Tay Tiếng Anh Mỹ Từ Số 0 (en-US · v2)"));
+assert.ok(md.includes("# Sổ Tay Tiếng Anh Từ Số 0"));
 assert.ok(md.includes("Khởi động Số 0 · Chưa biết gì bắt đầu ở đây"));
 
 console.log(`ALL v2 TESTS PASSED: 440 items, 7 stages, 19 units, ${lessons.length} mini-lessons, 320 sentence-builder combos, 14 roleplays, puzzle, SRS, Mic & Security OK.`);
