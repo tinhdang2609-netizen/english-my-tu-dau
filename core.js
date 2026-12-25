@@ -860,6 +860,60 @@
     return lines.join("\n");
   }
 
+  function buildGrammarQuiz(rules, opts, state, nowMs, rng) {
+    const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+    const level = (opts && opts.level) || "all";
+    const ruleId = (opts && opts.ruleId) || "";
+    const dueOnly = Boolean(opts && opts.dueOnly);
+    const count = Math.max(1, Number(opts && opts.count) || 10);
+
+    let pool = (rules || []).filter((gr) => {
+      if (ruleId) return gr.id === ruleId;
+      if (level !== "all" && gr.level !== level) return false;
+      if (dueOnly && state) {
+        return getSrsInfo(state, gr.id, now).isDue;
+      }
+      return true;
+    });
+
+    const flat = [];
+    for (const gr of pool) {
+      for (const ex of gr.exercises || []) {
+        const indexed = ex.choices.map((label, idx) => ({ label, isCorrect: idx === ex.ans }));
+        const mixed = shuffle(indexed, rng);
+        flat.push({
+          ruleId: gr.id,
+          ruleTitle: gr.title,
+          levelLabel: gr.levelLabel,
+          q: ex.q,
+          vi: ex.vi,
+          choices: mixed,
+          full: ex.full,
+          exp: ex.exp
+        });
+      }
+    }
+
+    const ordered = ruleId ? flat : shuffle(flat, rng);
+    return ordered.slice(0, Math.min(ordered.length, count));
+  }
+
+  function computeGrammarProgress(rules, state, nowMs) {
+    const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+    const list = rules || [];
+    let learned = 0;
+    let due = 0;
+    let mastered = 0;
+    for (const gr of list) {
+      const info = getSrsInfo(state, gr.id, now);
+      if (info.status === "learning" || info.status === "mastered" || Boolean(state.learned[gr.id])) learned += 1;
+      if (info.isDue) due += 1;
+      if (info.status === "mastered") mastered += 1;
+    }
+    const total = list.length;
+    return { total, learned, due, mastered, pct: total ? Math.round((learned / total) * 100) : 0 };
+  }
+
   return {
     DAY_MS,
     SRS_INTERVALS,
@@ -890,6 +944,8 @@
     buildQuizQuestions,
     buildMatchTiles,
     computeProgress,
-    exportToMarkdown
+    exportToMarkdown,
+    buildGrammarQuiz,
+    computeGrammarProgress
   };
 });

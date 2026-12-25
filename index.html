@@ -32,15 +32,15 @@
 
     <nav class="desktop-nav" aria-label="Điều hướng chính">
       <button class="nav-tab is-active" data-view="learn" type="button">🌱 Học ngay</button>
+      <button class="nav-tab" data-view="grammar" type="button">📘 Ngữ pháp</button>
       <button class="nav-tab" data-view="roleplay" type="button">💬 Hội thoại</button>
-      <button class="nav-tab" data-view="library" type="button">📚 Sổ từ (440)</button>
       <button class="nav-tab" data-view="practice" type="button">🎯 Luyện tập</button>
       <button class="nav-tab" data-view="progress" type="button">📊 Tiến độ</button>
     </nav>
   </header>
 
   <main class="container">
-    <!-- Sticky SRS Due Banner (only shown when cards are due) -->
+    <!-- Sticky SRS Due Banner (only shown when cards/rules are due) -->
     <section id="due-banner" class="due-banner hidden" aria-live="polite">
       <div class="due-banner-text">
         <strong id="due-banner-title">⏰ Có 0 mục đến hạn ôn lại hôm nay!</strong>
@@ -49,11 +49,12 @@
       <div class="due-banner-actions">
         <button id="btn-review-due-fc" class="btn btn-amber btn-sm" type="button">Ôn Flashcard</button>
         <button id="btn-review-due-qz" class="btn btn-ghost btn-sm" type="button">Kiểm tra nghe</button>
+        <button id="btn-review-due-gr" class="btn btn-sky btn-sm hidden" type="button">📘 Ôn Ngữ pháp</button>
       </div>
     </section>
 
     <!-- ==================== VIEW 1: HỌC NGAY (CẦM TAY CHỈ VIỆC) ==================== -->
-    <section id="view-learn" class="view is-active" aria-label="Học tiếng Anh Mỹ từng bước cho người mới">
+    <section id="view-learn" class="view is-active" aria-label="Học tiếng Anh từng bước cho người mới">
       <!-- Home dashboard (hidden while inside an active mini-lesson) -->
       <div id="learn-home">
         <section class="hero-card">
@@ -62,15 +63,18 @@
             <span id="hero-streak" class="pill pill-sky">0 ngày 🔥</span>
           </div>
           <h2 id="hero-title">Bắt đầu từ con số 0 — 5 phút mỗi ngày!</h2>
-          <p id="hero-desc" class="hero-sub">Không cần biết ngữ pháp hay ký hiệu khó hiểu. Chỉ cần bấm nút bên dưới: nghe tiếng Anh chậm, đọc theo cách đọc tiếng Việt, rồi tự ghép câu đầu đời ngay!</p>
+          <p id="hero-desc" class="hero-sub">Không sợ rối! Bấm nút bên dưới để học từng bài 5 phút, hoặc mở ngay mục <strong>Ngữ pháp &amp; Quy tắc</strong> để ôn công thức và làm bài tập điền từ có giải thích chi tiết.</p>
           <div class="hero-cta-row">
             <button id="btn-start-next-lesson" class="btn btn-amber btn-lg" type="button">▶ Bắt đầu Bài 1 ngay (5 phút)</button>
-            <button id="btn-jump-builder" class="btn btn-sky" type="button">🧩 Tự ghép câu 3 chạm</button>
+            <button id="btn-jump-grammar" class="btn btn-sky" type="button">📘 Ôn Ngữ pháp &amp; Quy tắc</button>
+            <button id="btn-jump-builder" class="btn btn-ghost" type="button">🧩 Tự ghép câu 3 chạm</button>
           </div>
           <div class="hero-mini-stats">
             <span id="hero-lessons-done">Đã xong 0/88 bài ngắn</span>
             <span>·</span>
-            <span id="hero-words-done">Đã thuộc 0 mục</span>
+            <span id="hero-grammar-done">Ngữ pháp 0/24</span>
+            <span>·</span>
+            <span id="hero-words-done">Đã học 0 mục</span>
           </div>
         </section>
 
@@ -262,7 +266,100 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: HỘI THOẠI MỸ (ROLEPLAY) ==================== -->
+    <!-- ==================== VIEW 2: NGỮ PHÁP & QUY TẮC (24 BÀI + 72 BÀI TẬP) ==================== -->
+    <section id="view-grammar" class="view" aria-label="Ôn tập Ngữ pháp và Quy tắc tiếng Anh">
+      <div class="subtab-bar">
+        <button id="btn-gr-sub-rules" class="subtab is-active" type="button">📖 24 Quy tắc &amp; Công thức</button>
+        <button id="btn-gr-sub-drill" class="subtab" type="button">✏️ Bài tập điền từ (72 câu)</button>
+      </div>
+
+      <!-- GRAMMAR PANE A: 24 RULES & FORMULAS -->
+      <div id="gr-rules-pane">
+        <div class="glass-card section-intro">
+          <h2>📘 Ngữ Pháp &amp; Quy Tắc Cốt Lõi (Số 0 → C1)</h2>
+          <p class="muted">Giải thích ngắn gọn bằng tiếng Việt dễ hiểu — có <strong>công thức</strong>, so sánh <strong>Đúng / Hay sai</strong>, ví dụ nghe được và <strong>3 câu bài tập thực hành</strong> ngay dưới mỗi quy tắc (có hẹn ôn lại SRS).</p>
+          <div class="check-row between" style="margin-top:10px">
+            <div id="gr-level-chips" class="chip-row" style="margin-bottom:0">
+              <button class="chip is-active" data-glevel="all" type="button">Tất cả (24)</button>
+              <button class="chip" data-glevel="zero" type="button">🌱 Số 0 (8)</button>
+              <button class="chip" data-glevel="a1a2" type="button">A1–A2 (6)</button>
+              <button class="chip" data-glevel="b1" type="button">B1 (5)</button>
+              <button class="chip" data-glevel="b2c1" type="button">B2–C1 (5)</button>
+              <button class="chip" data-glevel="due" type="button">⏰ Cần ôn</button>
+            </div>
+            <button id="btn-gr-quick-drill" class="btn btn-amber btn-sm" type="button">✏️ Làm bài tập ngay</button>
+          </div>
+        </div>
+
+        <div id="gr-cards-list" class="gr-cards-grid"></div>
+      </div>
+
+      <!-- GRAMMAR PANE B: FILL-IN-THE-BLANK & RULE-CHECK DRILL -->
+      <div id="gr-drill-pane" class="hidden">
+        <div class="glass-card filter-panel">
+          <div class="filter-grid">
+            <label class="field">
+              <span>Nhóm Ngữ pháp &amp; Quy tắc</span>
+              <select id="grq-level">
+                <option value="all">Tất cả 24 quy tắc (Số 0 → C1)</option>
+                <option value="zero">🌱 Số 0 — 8 quy tắc bắt buộc</option>
+                <option value="a1a2">A1–A2 — 6 quy tắc đời thường</option>
+                <option value="b1">B1 — 5 quy tắc phản xạ &amp; nối câu</option>
+                <option value="b2c1">B2–C1 — 5 quy tắc nâng cao</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Số câu bài tập</span>
+              <select id="grq-count">
+                <option value="6">6 câu (nhanh 2 phút)</option>
+                <option value="10" selected>10 câu</option>
+                <option value="20">20 câu tổng ôn</option>
+              </select>
+            </label>
+          </div>
+          <div class="check-row between">
+            <label class="check-item"><input id="grq-due-only" type="checkbox"> ⏰ Chỉ ôn quy tắc đến hạn SRS</label>
+            <button id="btn-grq-start" class="btn btn-amber btn-sm" type="button">Bắt đầu làm bài tập</button>
+          </div>
+        </div>
+
+        <div id="grq-active" class="glass-card qz-card hidden">
+          <div class="qz-head">
+            <span id="grq-progress" class="pill pill-slate">Câu 1 / 10</span>
+            <span id="grq-score" class="pill pill-green">Đúng: 0</span>
+          </div>
+          <div class="progress-bar"><div id="grq-bar" class="progress-fill" style="width:0%"></div></div>
+
+          <span id="grq-rule-badge" class="pill pill-sky">Quy tắc</span>
+          <div id="grq-q" class="grq-question"></div>
+          <p id="grq-vi" class="muted"></p>
+
+          <div id="grq-choices" class="qz-choices"></div>
+
+          <div id="grq-feedback" class="qz-feedback hidden">
+            <p id="grq-fb-title"></p>
+            <p id="grq-fb-exp" class="muted-small"></p>
+            <div class="qz-fb-actions">
+              <button id="btn-grq-speak" class="btn btn-sky btn-sm" type="button">🔊 Nghe câu hoàn chỉnh</button>
+              <button id="btn-grq-next" class="btn btn-amber btn-sm" type="button">Câu tiếp theo →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="grq-summary" class="glass-card qz-summary hidden">
+          <h3>🎉 Hoàn thành bài ôn Ngữ pháp!</h3>
+          <div id="grq-final-score" class="summary-big">0 / 10</div>
+          <p id="grq-final-msg" class="muted"></p>
+          <div class="summary-actions">
+            <button id="btn-grq-retry-wrong" class="btn btn-amber hidden" type="button">Làm lại câu sai</button>
+            <button id="btn-grq-restart" class="btn btn-sky" type="button">Làm đề mới</button>
+            <button id="btn-grq-back-rules" class="btn btn-ghost" type="button">Xem lại 24 quy tắc</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HỘI THOẠI (ROLEPLAY) ==================== -->
     <section id="view-roleplay" class="view" aria-label="Luyện hội thoại đóng vai giao tiếp">
       <div class="glass-card section-intro">
         <h2>💬 Studio Hội Thoại Giao Tiếp (14 Tình Huống: Số 0 → C1)</h2>
@@ -296,61 +393,62 @@
       </article>
     </section>
 
-    <!-- ==================== VIEW 3: SỔ TỪ & KHO BÀI HỌC (440 MỤC) ==================== -->
-    <section id="view-library" class="view" aria-label="Tra cứu toàn bộ sổ từ tiếng Anh">
-      <div id="stage-stepper" class="stage-stepper" role="tablist" aria-label="Chọn chặng tra cứu"></div>
-
-      <div id="stage-goal-card" class="glass-card stage-goal">
-        <div class="stage-goal-head">
-          <div>
-            <span id="stage-cefr-badge" class="pill pill-green">Số 0</span>
-            <h2 id="stage-title">Khởi động Số 0</h2>
-          </div>
-          <span id="stage-stat" class="muted-small">0/80 đã học</span>
-        </div>
-        <p id="stage-goal-desc" class="stage-desc"></p>
-        <div id="unit-pills" class="chip-row" aria-label="Chọn chủ điểm"></div>
-      </div>
-
-      <div class="toolbar">
-        <div class="search-wrap">
-          <input id="search-input" type="search" placeholder="Tìm tiếng Anh, nghĩa Việt hoặc mẹo đọc..." autocomplete="off" aria-label="Tìm kiếm bài học">
-          <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Xóa tìm kiếm">✕</button>
-        </div>
-        <div class="toolbar-toggles">
-          <button id="btn-toggle-ph" class="toggle-chip is-on" type="button">🇻🇳 Mẹo đọc: Bật</button>
-          <button id="btn-toggle-ipa" class="toggle-chip" type="button">IPA: Ẩn</button>
-          <button id="btn-toggle-hide-vi" class="toggle-chip" type="button">👁 Ẩn nghĩa: Tắt</button>
-          <button id="btn-add-item" class="btn btn-amber btn-sm" type="button">+ Thêm mục</button>
-        </div>
-      </div>
-
-      <div id="status-chips" class="chip-row" aria-label="Lọc trạng thái học">
-        <button class="chip is-active" data-status="all" type="button">Tất cả</button>
-        <button class="chip" data-status="due" type="button">⏰ Cần ôn</button>
-        <button class="chip" data-status="new" type="button">Chưa học</button>
-        <button class="chip" data-status="learning" type="button">Đang nhớ</button>
-        <button class="chip" data-status="mastered" type="button">Thuộc sâu</button>
-        <button class="chip" data-status="starred" type="button">★ Đánh dấu</button>
-        <button class="chip" data-status="notes" type="button">📝 Ghi chú</button>
-      </div>
-
-      <div class="list-meta">
-        <span id="list-count" class="muted-small">Đang hiển thị 0 mục</span>
-      </div>
-
-      <div id="cards-list" class="cards-grid"></div>
-      <div class="load-more-wrap">
-        <button id="btn-load-more" class="btn btn-ghost hidden" type="button">Xem thêm bài học</button>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 4: LUYỆN TẬP (FLASHCARD + QUIZ + MATCH) ==================== -->
-    <section id="view-practice" class="view" aria-label="Luyện tập trí nhớ và phản xạ">
-      <div class="subtab-bar three">
+    <!-- ==================== VIEW 4: LUYỆN TẬP (FLASHCARD + QUIZ + MATCH + SỔ 440 TỪ) ==================== -->
+    <section id="view-practice" class="view" aria-label="Luyện tập trí nhớ, phản xạ và tra cứu sổ từ">
+      <div class="subtab-bar four">
         <button id="btn-sub-fc" class="subtab is-active" type="button">🃏 Flashcard</button>
         <button id="btn-sub-quiz" class="subtab" type="button">🎧 Trắc nghiệm</button>
         <button id="btn-sub-match" class="subtab" type="button">⚡ Ghép thẻ</button>
+        <button id="btn-sub-lib" class="subtab" type="button">📚 Sổ 440 từ</button>
+      </div>
+
+      <!-- PANE D (tra cứu toàn bộ 440 mục) -->
+      <div id="lib-pane" class="hidden">
+        <div id="stage-stepper" class="stage-stepper" role="tablist" aria-label="Chọn chặng tra cứu"></div>
+
+        <div id="stage-goal-card" class="glass-card stage-goal">
+          <div class="stage-goal-head">
+            <div>
+              <span id="stage-cefr-badge" class="pill pill-green">Số 0</span>
+              <h2 id="stage-title">Khởi động Số 0</h2>
+            </div>
+            <span id="stage-stat" class="muted-small">0/80 đã học</span>
+          </div>
+          <p id="stage-goal-desc" class="stage-desc"></p>
+          <div id="unit-pills" class="chip-row" aria-label="Chọn chủ điểm"></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input id="search-input" type="search" placeholder="Tìm tiếng Anh, nghĩa Việt hoặc mẹo đọc..." autocomplete="off" aria-label="Tìm kiếm bài học">
+            <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Xóa tìm kiếm">✕</button>
+          </div>
+          <div class="toolbar-toggles">
+            <button id="btn-toggle-ph" class="toggle-chip is-on" type="button">🇻🇳 Mẹo đọc: Bật</button>
+            <button id="btn-toggle-ipa" class="toggle-chip" type="button">IPA: Ẩn</button>
+            <button id="btn-toggle-hide-vi" class="toggle-chip" type="button">👁 Ẩn nghĩa: Tắt</button>
+            <button id="btn-add-item" class="btn btn-amber btn-sm" type="button">+ Thêm mục</button>
+          </div>
+        </div>
+
+        <div id="status-chips" class="chip-row" aria-label="Lọc trạng thái học">
+          <button class="chip is-active" data-status="all" type="button">Tất cả</button>
+          <button class="chip" data-status="due" type="button">⏰ Cần ôn</button>
+          <button class="chip" data-status="new" type="button">Chưa học</button>
+          <button class="chip" data-status="learning" type="button">Đang nhớ</button>
+          <button class="chip" data-status="mastered" type="button">Thuộc sâu</button>
+          <button class="chip" data-status="starred" type="button">★ Đánh dấu</button>
+          <button class="chip" data-status="notes" type="button">📝 Ghi chú</button>
+        </div>
+
+        <div class="list-meta">
+          <span id="list-count" class="muted-small">Đang hiển thị 0 mục</span>
+        </div>
+
+        <div id="cards-list" class="cards-grid"></div>
+        <div class="load-more-wrap">
+          <button id="btn-load-more" class="btn btn-ghost hidden" type="button">Xem thêm bài học</button>
+        </div>
       </div>
 
       <!-- PANE A: FLASHCARD 3D -->
@@ -554,10 +652,23 @@
         </div>
       </div>
 
+      <div class="glass-card">
+        <div class="prog-stage-top">
+          <strong>📘 Ngữ pháp &amp; Quy tắc (24 chủ điểm · 72 bài tập)</strong>
+          <span id="prog-gr-pct" class="pill pill-sky">0%</span>
+        </div>
+        <div id="prog-gr-label" class="muted-small">Đã học: 0/24 · Thuộc sâu: 0 · Cần ôn: 0</div>
+        <div class="progress-bar" style="margin-top:8px"><div id="prog-gr-bar" class="progress-fill" style="width:0%"></div></div>
+        <div class="prog-stage-actions">
+          <button id="btn-prog-go-grammar" class="btn btn-sky btn-sm" type="button">📖 Xem 24 quy tắc</button>
+          <button id="btn-prog-drill-grammar" class="btn btn-amber btn-sm" type="button">✏️ Làm bài tập điền từ</button>
+        </div>
+      </div>
+
       <div id="progress-stages" class="progress-stages-list"></div>
 
       <div class="glass-card data-tools">
-        <h3>💾 Lưu trữ, Xuất sổ tay & Chia sẻ</h3>
+        <h3>💾 Lưu trữ, Xuất sổ tay &amp; Chia sẻ</h3>
         <p class="muted-small">Toàn bộ bài học đã xong, lịch nhắc ôn và ghi chú lưu ngay trên máy của bạn (dùng được khi mất mạng).</p>
         <div class="tools-grid">
           <button id="btn-export-md" class="btn btn-amber" type="button">📄 Xuất Sổ tay Markdown (.md)</button>
@@ -576,8 +687,8 @@
   <!-- Mobile Bottom Nav (5 clean tabs) -->
   <nav class="bottom-nav" aria-label="Thanh điều hướng di động">
     <button class="bnav-btn is-active" data-view="learn" type="button"><span>🌱</span><small>Học ngay</small></button>
+    <button class="bnav-btn" data-view="grammar" type="button"><span>📘</span><small>Ngữ pháp</small></button>
     <button class="bnav-btn" data-view="roleplay" type="button"><span>💬</span><small>Hội thoại</small></button>
-    <button class="bnav-btn" data-view="library" type="button"><span>📚</span><small>Sổ từ</small></button>
     <button class="bnav-btn" data-view="practice" type="button"><span>🎯</span><small>Luyện tập</small></button>
     <button class="bnav-btn" data-view="progress" type="button"><span>📊</span><small>Tiến độ</small></button>
   </nav>

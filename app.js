@@ -71,7 +71,17 @@
   let rpPlaying = false;
   let audioToken = 0;
 
-  // Practice subtab state (fc | quiz | match)
+  // Grammar & Rules state
+  let grammarSubtab = "rules"; // rules | drill
+  let grLevelFilter = "all"; // all | zero | a1a2 | b1 | b2c1 | due
+  let grqQuestions = [];
+  let grqIndex = 0;
+  let grqScore = 0;
+  let grqAnswered = false;
+  let grqWrong = [];
+  let grqRuleId = "";
+
+  // Practice subtab state (fc | quiz | match | lib)
   let practiceSubtab = "fc";
   let fcDeck = [];
   let fcIndex = 0;
@@ -265,9 +275,17 @@
   function updateDueBanner() {
     const items = getAllItems();
     const prog = Core.computeProgress(items, DATA.stages, userState);
+    const grProg = Core.computeGrammarProgress(DATA.grammar || [], userState);
+    const totalDue = prog.due + grProg.due;
     const banner = $("due-banner");
-    if (prog.due > 0 && !activeLesson) {
-      $("due-banner-title").textContent = `⏰ Có ${prog.due} mục đến hạn ôn lại hôm nay!`;
+    if (totalDue > 0 && !activeLesson) {
+      const parts = [];
+      if (prog.due > 0) parts.push(`${prog.due} từ/câu`);
+      if (grProg.due > 0) parts.push(`${grProg.due} quy tắc ngữ pháp`);
+      $("due-banner-title").textContent = `⏰ Có ${parts.join(" & ")} đến hạn ôn lại hôm nay!`;
+      $("btn-review-due-fc").classList.toggle("hidden", prog.due === 0);
+      $("btn-review-due-qz").classList.toggle("hidden", prog.due === 0);
+      $("btn-review-due-gr").classList.toggle("hidden", grProg.due === 0);
       banner.classList.remove("hidden");
     } else {
       banner.classList.add("hidden");
@@ -279,6 +297,10 @@
   function switchView(viewName) {
     stopAllAudio();
     stopMic();
+    if (viewName === "library") {
+      viewName = "practice";
+      practiceSubtab = "lib";
+    }
     currentView = viewName;
 
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("is-active", v.id === `view-${viewName}`));
@@ -287,8 +309,8 @@
     });
 
     if (viewName === "learn") renderLearnView();
+    if (viewName === "grammar") showGrammarSubtab(grammarSubtab);
     if (viewName === "roleplay") renderRoleplayView();
-    if (viewName === "library") renderLibrary();
     if (viewName === "practice") showPracticeSubtab(practiceSubtab);
     if (viewName === "progress") renderProgressView();
     updateDueBanner();
@@ -309,10 +331,12 @@
 
     const lessons = getMiniLessons();
     const doneCount = lessons.filter((l) => userState.completedLessons[l.id]).length;
+    const grProg = Core.computeGrammarProgress(DATA.grammar || [], userState);
     const nextLes = Core.getNextRecommendedLesson(lessons, userState) || lessons[0];
 
     $("hero-streak").textContent = `${userState.streak.count} ngày 🔥`;
     $("hero-lessons-done").textContent = `Đã xong ${doneCount}/${lessons.length} bài ngắn`;
+    $("hero-grammar-done").textContent = `Ngữ pháp ${grProg.learned}/${grProg.total}`;
     $("hero-words-done").textContent = `Đã học ${prog.learned}/${prog.total} mục`;
 
     const cta = $("btn-start-next-lesson");
@@ -682,7 +706,243 @@
     }
   }
 
-  // ==================== VIEW 2: ROLEPLAY STUDIO (14 DIALOGUES) ====================
+  // ==================== VIEW 2: NGỮ PHÁP & QUY TẮC (24 BÀI + 72 BÀI TẬP) ====================
+  function showGrammarSubtab(which) {
+    stopAllAudio();
+    grammarSubtab = which;
+    const isRules = which === "rules";
+    $("btn-gr-sub-rules").classList.toggle("is-active", isRules);
+    $("btn-gr-sub-drill").classList.toggle("is-active", !isRules);
+    $("gr-rules-pane").classList.toggle("hidden", !isRules);
+    $("gr-drill-pane").classList.toggle("hidden", isRules);
+    if (isRules) renderGrammarRules();
+  }
+
+  function renderGrammarRules() {
+    const rules = DATA.grammar || [];
+    const list = $("gr-cards-list");
+    list.textContent = "";
+
+    const filtered = rules.filter((gr) => {
+      if (grLevelFilter === "all") return true;
+      if (grLevelFilter === "due") return Core.getSrsInfo(userState, gr.id).isDue;
+      return gr.level === grLevelFilter;
+    });
+
+    if (!filtered.length) {
+      const empty = el("div", "glass-card empty-box");
+      empty.append(
+        el(
+          "p",
+          "muted",
+          grLevelFilter === "due"
+            ? "🎉 Hiện chưa có quy tắc ngữ pháp nào đến hạn ôn!"
+            : "Không có quy tắc nào trong bộ lọc này."
+        )
+      );
+      const btn = el("button", "btn btn-amber btn-sm", "Xem tất cả 24 quy tắc");
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        grLevelFilter = "all";
+        document.querySelectorAll("#gr-level-chips .chip").forEach((c) => c.classList.toggle("is-active", c.dataset.glevel === "all"));
+        renderGrammarRules();
+      });
+      empty.append(btn);
+      list.append(empty);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const gr of filtered) {
+      const info = Core.getSrsInfo(userState, gr.id);
+      const card = el(
+        "article",
+        `gr-card${info.isDue ? " is-due" : ""}${info.status === "mastered" ? " is-mastered" : ""}`
+      );
+
+      const head = el("div", "card-head");
+      head.append(el("span", "pill pill-sky", gr.levelLabel));
+      const srsCls =
+        info.status === "mastered" ? "pill-green" : info.isDue ? "pill-amber" : info.status === "learning" ? "pill-sky" : "pill-slate";
+      head.append(el("span", `pill ${srsCls}`, info.label));
+      card.append(head);
+
+      card.append(el("h3", "gr-title", gr.title));
+      card.append(el("p", "muted", gr.summary));
+      card.append(el("div", "gr-formula", `📌 Công thức: ${gr.formula}`));
+
+      const ul = el("ul", "gr-rules-list");
+      gr.rules.forEach((r) => ul.append(el("li", "", r)));
+      card.append(ul);
+
+      const cmp = el("div", "gr-compare");
+      cmp.append(el("div", "gr-right", `✅ Đúng: ${gr.right}`));
+      cmp.append(el("div", "gr-wrong", `❌ Hay sai: ${gr.wrong}`));
+      card.append(cmp);
+
+      const exBox = el("div", "gr-examples");
+      gr.examples.forEach((ex) => {
+        const row = el("div", "gr-ex-row");
+        const txt = el("div", "");
+        txt.append(el("strong", "", ex.en), el("small", "", ex.vi));
+        const sp = el("button", "mini-speak", "🔊");
+        sp.type = "button";
+        sp.setAttribute("aria-label", "Nghe ví dụ");
+        sp.addEventListener("click", () => speakUS(ex.en, userState.speechRate));
+        row.append(txt, sp);
+        exBox.append(row);
+      });
+      card.append(exBox);
+
+      const acts = el("div", "card-actions");
+      const btnDrill = el("button", "act-btn is-mic", "✏️ Làm 3 câu bài tập");
+      btnDrill.type = "button";
+      btnDrill.addEventListener("click", () => {
+        showGrammarSubtab("drill");
+        startGrammarDrill({ ruleId: gr.id, count: 3 });
+      });
+
+      const isDone = info.status === "learning" || info.status === "mastered";
+      const btnDone = el(
+        "button",
+        `act-btn${isDone ? " is-done" : ""}`,
+        info.isDue ? "✓ Đã ôn quy tắc" : isDone ? "✓ Đang nhớ" : "✓ Đã hiểu (Hẹn ôn)"
+      );
+      btnDone.type = "button";
+      btnDone.addEventListener("click", () => {
+        const rec = Core.recordReview(userState, gr.id, "good");
+        saveState();
+        const days = Core.SRS_INTERVALS[Math.max(0, rec.level - 1)];
+        showToast(`Đã lưu quy tắc! Hệ thống sẽ nhắc ôn sau ${days} ngày.`);
+        updateDueBanner();
+        renderGrammarRules();
+      });
+
+      acts.append(btnDrill, btnDone);
+      card.append(acts);
+      frag.append(card);
+    }
+    list.append(frag);
+  }
+
+  function renderBlankQuestion(container, qText) {
+    container.textContent = "";
+    const parts = String(qText || "").split("___");
+    parts.forEach((part, idx) => {
+      container.append(document.createTextNode(part));
+      if (idx < parts.length - 1) {
+        container.append(el("span", "gr-blank", "___"));
+      }
+    });
+  }
+
+  function startGrammarDrill(overrideOpts) {
+    stopAllAudio();
+    const rules = DATA.grammar || [];
+    let questions;
+
+    if (overrideOpts && Array.isArray(overrideOpts.customQuestions)) {
+      questions = overrideOpts.customQuestions;
+      grqRuleId = "";
+    } else {
+      const ruleId = (overrideOpts && overrideOpts.ruleId) || "";
+      grqRuleId = ruleId;
+      const level = ruleId ? "all" : $("grq-level").value;
+      const count = (overrideOpts && overrideOpts.count) || Number($("grq-count").value) || 10;
+      const dueOnly = ruleId ? false : $("grq-due-only").checked;
+      questions = Core.buildGrammarQuiz(rules, { level, ruleId, dueOnly, count }, userState);
+    }
+
+    if (!questions.length) {
+      showToast("Chưa có quy tắc nào đến hạn ôn trong nhóm này — hãy bỏ chọn lọc đến hạn để luyện tất cả!");
+      return;
+    }
+
+    grqQuestions = questions;
+    grqIndex = 0;
+    grqScore = 0;
+    grqWrong = [];
+    $("grq-summary").classList.add("hidden");
+    $("grq-active").classList.remove("hidden");
+    renderGrammarQuestion();
+  }
+
+  function renderGrammarQuestion() {
+    const q = grqQuestions[grqIndex];
+    grqAnswered = false;
+
+    $("grq-progress").textContent = `Câu ${grqIndex + 1} / ${grqQuestions.length}`;
+    $("grq-score").textContent = `Đúng: ${grqScore}`;
+    $("grq-bar").style.width = `${Math.round((grqIndex / grqQuestions.length) * 100)}%`;
+    $("grq-rule-badge").textContent = `${q.levelLabel} · ${q.ruleTitle}`;
+    renderBlankQuestion($("grq-q"), q.q);
+    $("grq-vi").textContent = q.vi;
+
+    const box = $("grq-choices");
+    box.textContent = "";
+    q.choices.forEach((ch) => {
+      const btn = el("button", "qz-choice", ch.label);
+      btn.type = "button";
+      btn.addEventListener("click", () => handleGrammarAnswer(btn, ch, q));
+      box.append(btn);
+    });
+    $("grq-feedback").classList.add("hidden");
+  }
+
+  function handleGrammarAnswer(btn, choice, q) {
+    if (grqAnswered) return;
+    grqAnswered = true;
+
+    const allBtns = Array.from($("grq-choices").querySelectorAll(".qz-choice"));
+    allBtns.forEach((b, idx) => {
+      b.disabled = true;
+      if (q.choices[idx].isCorrect) b.classList.add("is-correct");
+    });
+
+    if (choice.isCorrect) {
+      grqScore += 1;
+      const rec = Core.recordReview(userState, q.ruleId, "good");
+      const nextDays = Core.SRS_INTERVALS[Math.max(0, rec.level - 1)];
+      $("grq-fb-title").textContent = `✅ Chính xác! "${q.full}" (hẹn ôn quy tắc sau ${nextDays} ngày)`;
+    } else {
+      btn.classList.add("is-wrong");
+      grqWrong.push(q);
+      Core.recordReview(userState, q.ruleId, "again");
+      const correctOpt = q.choices.find((c) => c.isCorrect);
+      $("grq-fb-title").textContent = `❌ Chưa đúng! Đáp án là "${correctOpt ? correctOpt.label : ""}" → ${q.full}`;
+    }
+
+    saveState();
+    updateDueBanner();
+    $("grq-score").textContent = `Đúng: ${grqScore}`;
+    $("grq-fb-exp").textContent = `💡 Giải thích: ${q.exp}`;
+    $("btn-grq-next").textContent = grqIndex + 1 >= grqQuestions.length ? "Xem kết quả →" : "Câu tiếp theo →";
+    $("grq-feedback").classList.remove("hidden");
+    speakUS(q.full, userState.speechRate);
+  }
+
+  function finishGrammarDrill() {
+    $("grq-active").classList.add("hidden");
+    $("grq-summary").classList.remove("hidden");
+    const pct = Math.round((grqScore / grqQuestions.length) * 100);
+    $("grq-final-score").textContent = `${grqScore} / ${grqQuestions.length} (${pct}%)`;
+    $("grq-final-msg").textContent =
+      pct >= 90
+        ? "Xuất sắc! Bạn đã nắm rất chắc quy tắc ngữ pháp — hệ thống đã tự lên lịch nhắc ôn lại!"
+        : pct >= 70
+          ? "Làm rất tốt! Hãy làm lại nhanh các câu sai để nhớ sâu quy tắc nhé."
+          : "Không sao cả — xem lại công thức ngắn gọn rồi làm lại các câu sai sẽ thuộc ngay!";
+
+    const retryBtn = $("btn-grq-retry-wrong");
+    if (grqWrong.length > 0) {
+      retryBtn.textContent = `Làm lại ${grqWrong.length} câu sai`;
+      retryBtn.classList.remove("hidden");
+    } else {
+      retryBtn.classList.add("hidden");
+    }
+  }
+
+  // ==================== VIEW 3: ROLEPLAY STUDIO (14 DIALOGUES) ====================
   function updateRpPlayBtn() {
     const btn = $("btn-rp-play-all");
     if (btn) btn.textContent = rpPlaying ? "⏹ Dừng nghe" : "▶ Nghe cả đoạn";
@@ -1089,11 +1349,14 @@
     $("btn-sub-fc").classList.toggle("is-active", which === "fc");
     $("btn-sub-quiz").classList.toggle("is-active", which === "quiz");
     $("btn-sub-match").classList.toggle("is-active", which === "match");
+    $("btn-sub-lib").classList.toggle("is-active", which === "lib");
     $("fc-pane").classList.toggle("hidden", which !== "fc");
     $("quiz-pane").classList.toggle("hidden", which !== "quiz");
     $("match-pane").classList.toggle("hidden", which !== "match");
+    $("lib-pane").classList.toggle("hidden", which !== "lib");
 
     if (which === "fc") initFlashcardDeck(false);
+    if (which === "lib") renderLibrary();
     if (which === "match") {
       updateMatchBestDisplay();
       if (!mtTiles.length) startMatchGame(false);
@@ -1438,6 +1701,11 @@
     $("prog-due").textContent = String(prog.due);
     $("prog-new").textContent = String(newCount);
 
+    const grProg = Core.computeGrammarProgress(DATA.grammar || [], userState);
+    $("prog-gr-pct").textContent = `${grProg.pct}%`;
+    $("prog-gr-label").textContent = `Đã học: ${grProg.learned}/${grProg.total} · Thuộc sâu: ${grProg.mastered} · Cần ôn: ${grProg.due}`;
+    $("prog-gr-bar").style.width = `${grProg.pct}%`;
+
     const wrap = $("progress-stages");
     wrap.textContent = "";
     for (const s of DATA.stages) {
@@ -1684,7 +1952,7 @@
         libStage = getUnitMeta(un).stage;
         learnStageTab = libStage;
       }
-      if (vw && ["learn", "roleplay", "library", "practice", "progress"].includes(vw)) {
+      if (vw && ["learn", "grammar", "roleplay", "library", "practice", "progress"].includes(vw)) {
         currentView = vw;
       }
     } catch {
@@ -1719,7 +1987,7 @@
         else renderLearnView();
       }
       if (currentView === "roleplay") renderRoleplayView();
-      if (currentView === "library") renderLibrary();
+      if (currentView === "practice" && practiceSubtab === "lib") renderLibrary();
       if (currentView === "practice" && practiceSubtab === "fc") renderFlashcard();
     });
 
@@ -1748,6 +2016,65 @@
       practiceSubtab = "quiz";
       switchView("practice");
       startQuiz();
+    });
+    $("btn-review-due-gr").addEventListener("click", () => {
+      $("grq-level").value = "all";
+      $("grq-due-only").checked = true;
+      grammarSubtab = "drill";
+      switchView("grammar");
+      startGrammarDrill();
+    });
+
+    // Hero shortcuts
+    $("btn-jump-grammar").addEventListener("click", () => {
+      grammarSubtab = "rules";
+      switchView("grammar");
+    });
+
+    // Grammar & Rules Studio controls
+    $("btn-gr-sub-rules").addEventListener("click", () => showGrammarSubtab("rules"));
+    $("btn-gr-sub-drill").addEventListener("click", () => {
+      showGrammarSubtab("drill");
+      if (!grqQuestions.length) startGrammarDrill();
+    });
+    $("btn-gr-quick-drill").addEventListener("click", () => {
+      $("grq-level").value = grLevelFilter === "due" ? "all" : grLevelFilter;
+      $("grq-due-only").checked = grLevelFilter === "due";
+      showGrammarSubtab("drill");
+      startGrammarDrill();
+    });
+    document.querySelectorAll("#gr-level-chips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        grLevelFilter = chip.dataset.glevel;
+        document.querySelectorAll("#gr-level-chips .chip").forEach((c) => c.classList.toggle("is-active", c === chip));
+        renderGrammarRules();
+      });
+    });
+    $("btn-grq-start").addEventListener("click", () => startGrammarDrill());
+    $("btn-grq-speak").addEventListener("click", () => {
+      const q = grqQuestions[grqIndex];
+      if (q) speakUS(q.full, userState.speechRate);
+    });
+    $("btn-grq-next").addEventListener("click", () => {
+      grqIndex += 1;
+      if (grqIndex >= grqQuestions.length) finishGrammarDrill();
+      else renderGrammarQuestion();
+    });
+    $("btn-grq-retry-wrong").addEventListener("click", () => startGrammarDrill({ customQuestions: grqWrong.slice() }));
+    $("btn-grq-restart").addEventListener("click", () => startGrammarDrill(grqRuleId ? { ruleId: grqRuleId, count: 3 } : undefined));
+    $("btn-grq-back-rules").addEventListener("click", () => showGrammarSubtab("rules"));
+
+    // Progress Grammar shortcuts
+    $("btn-prog-go-grammar").addEventListener("click", () => {
+      grammarSubtab = "rules";
+      switchView("grammar");
+    });
+    $("btn-prog-drill-grammar").addEventListener("click", () => {
+      $("grq-level").value = "all";
+      $("grq-due-only").checked = false;
+      grammarSubtab = "drill";
+      switchView("grammar");
+      startGrammarDrill();
     });
 
     // Learn Home: Sentence Builder
@@ -1959,6 +2286,7 @@
     $("btn-sub-fc").addEventListener("click", () => showPracticeSubtab("fc"));
     $("btn-sub-quiz").addEventListener("click", () => showPracticeSubtab("quiz"));
     $("btn-sub-match").addEventListener("click", () => showPracticeSubtab("match"));
+    $("btn-sub-lib").addEventListener("click", () => showPracticeSubtab("lib"));
 
     // Flashcard
     $("fc-stage").addEventListener("change", () => initFlashcardDeck(true));

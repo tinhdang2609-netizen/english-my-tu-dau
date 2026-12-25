@@ -128,4 +128,22 @@ const md = Core.exportToMarkdown(DATA.items, DATA.stages, srsState, t0);
 assert.ok(md.includes("# Sổ Tay Tiếng Anh Từ Số 0"));
 assert.ok(md.includes("Khởi động Số 0 · Chưa biết gì bắt đầu ở đây"));
 
-console.log(`ALL v2 TESTS PASSED: 440 items, 7 stages, 19 units, ${lessons.length} mini-lessons, 320 sentence-builder combos, 14 roleplays, puzzle, SRS, Mic & Security OK.`);
+// 10. Grammar & Rules (v2.2)
+assert.equal(DATA.grammar.length, 24, "Must have 24 grammar rules");
+assert.equal(DATA.grammar.reduce((a, g) => a + g.exercises.length, 0), 72, "Must have 72 grammar exercises");
+const grZero = Core.buildGrammarQuiz(DATA.grammar, { level: "zero", count: 10 }, null, t0);
+assert.equal(grZero.length, 10);
+for (const q of grZero) {
+  assert.equal(q.choices.length, 3);
+  assert.equal(q.choices.filter((c) => c.isCorrect).length, 1);
+  assert.ok(q.q && q.full && q.exp); // some items are direct questions, not "___" blanks
+}
+assert.equal(Core.buildGrammarQuiz(DATA.grammar, { ruleId: "gr_01", count: 3 }, null, t0).length, 3);
+const grState = Core.createEmptyUserState();
+Core.recordReview(grState, "gr_01", "good", t0);
+const grProg = Core.computeGrammarProgress(DATA.grammar, grState, t0 + Core.DAY_MS + 1000);
+assert.equal(grProg.learned, 1);
+assert.equal(grProg.due, 1);
+assert.equal(Core.buildGrammarQuiz(DATA.grammar, { dueOnly: true, count: 20 }, grState, t0 + Core.DAY_MS + 1000).length, 3);
+
+console.log(`ALL v2.2 TESTS PASSED: 440 items, ${lessons.length} mini-lessons, 14 roleplays, 24 grammar rules (72 exercises), SRS & Security OK.`);
